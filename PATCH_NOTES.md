@@ -4,6 +4,14 @@
 
 ---
 
+## 📅 [2026-12-07] `index.html` 파비콘 경로 `VITE_CDN_URL` 환경변수 적용
+
+### 🔧 수정 및 개선 (Fixes & Improvements)
+- **파비콘 CDN URL 환경변수 치환 적용 (`index.html`)**
+  - 기존에 직접 하드코딩되어 있던 파비콘 경로(`https://cdn.xtron-guide.kr/Common-logo/X_logo_black_v2.webp`)를 Vite HTML 환경변수 치환 문법인 `%VITE_CDN_URL%/Common-logo/X_logo_black_v2.webp`로 변경하여, `.env` 및 Vercel 환경변수(`VITE_CDN_URL`)가 `index.html`에도 일관되게 반영되도록 개선했습니다.
+
+---
+
 ## 📅 [2026-11-27] 품질 보증 안내 및 부품별 점검·교체 주기 가이드 추가 (`BranchDeploy`)
 
 ### ✨ 신규 콘텐츠 및 메뉴 등록
