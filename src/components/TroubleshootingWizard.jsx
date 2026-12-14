@@ -55,7 +55,15 @@ function TroubleshootingWizard({ setActivePage }) {
     if (!wizardFlow) return [];
     const midCategoryIds = ['cat_electric', 'cat_electric_on', 'cat_drive', 'cat_safety', 'cat_gear', 'cat_light', 'cat_noise'];
     const buckets = midCategoryIds
-      .map(id => (wizardFlow[id]?.options || []).filter(opt => opt.label && opt.label.trim() !== '' && opt.next && !opt.next.startsWith('cat_')))
+      .map(id =>
+        (wizardFlow[id]?.options || [])
+          .filter(opt => opt.label && opt.label.trim() !== '' && opt.next && !opt.next.startsWith('cat_'))
+          .map(opt => ({
+            ...opt,
+            // '네, ' / '아니요, ' 같은 이전 질문 호응 접두사를 제거하여 단독 증상 예시로 자연스럽게 표시
+            displayLabel: opt.label.replace(/^(네|아니요)[,.]?\s*/i, '').trim()
+          }))
+      )
       .filter(list => list.length > 0);
 
     // 각 분야별 증상이 골고루 번갈아 나오도록 라운드 로빈 정렬
@@ -384,7 +392,7 @@ function TroubleshootingWizard({ setActivePage }) {
                                 textOverflow: 'ellipsis',
                                 width: '100%'
                               }}>
-                                {currentRollingOption.label}
+                                {currentRollingOption.displayLabel || currentRollingOption.label}
                               </span>
                             </motion.div>
                           </AnimatePresence>
