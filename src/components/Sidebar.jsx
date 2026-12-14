@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
-import { ChevronDown, ChevronRight, ChevronLeft, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronLeft, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Box } from 'lucide-react';
 
 function SidebarTooltip({ text, visible }) {
   return (
@@ -291,6 +291,30 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                   <span><strong style={{ fontWeight: 700 }}><span className="xenie-gradient-text">Xenie</span></strong> (자가진단 마법사)</span>
                 </button>
               )}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActivePage('parts-3d');
+                  if (isMobile) setIsOpen(false);
+                }}
+                style={{
+                  width: '100%', display: 'flex', alignItems: 'center', gap: '0.75rem',
+                  padding: '0.65rem 1rem', borderRadius: 'var(--radius-full)',
+                  background: activePage === 'parts-3d' ? 'var(--ci-primary-light)' : 'transparent',
+                  color: activePage === 'parts-3d' ? 'var(--ci-primary)' : 'var(--text-primary)',
+                  fontSize: '0.9rem', border: 'none', cursor: 'pointer',
+                  transition: 'all 0.2s', marginBottom: '0.25rem', whiteSpace: 'nowrap'
+                }}
+                onMouseEnter={e => {
+                  if (activePage !== 'parts-3d') e.currentTarget.style.background = 'var(--surface-border)';
+                }}
+                onMouseLeave={e => {
+                  if (activePage !== 'parts-3d') e.currentTarget.style.background = 'transparent';
+                }}
+              >
+                <Box size={18} color={activePage === 'parts-3d' ? 'var(--ci-primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0 }} />
+                <span>부품별 3D 가이드 <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--ci-primary)' }}>Beta</span></span>
+              </button>
               {hasFaq && (
                 <button
                   onClick={(e) => {
@@ -368,6 +392,35 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                   <SidebarTooltip text="Xenie (자가진단 마법사)" visible={!isOpen && hoveredButton === 'wizard'} />
                 </div>
               )}
+
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHoveredButton(null);
+                    setActivePage('parts-3d');
+                    if (isMobile) setIsOpen(false);
+                  }}
+                  style={{
+                    width: '40px', height: '40px', borderRadius: '50%', border: 'none',
+                    background: activePage === 'parts-3d' ? 'var(--ci-primary-light)' : 'transparent',
+                    color: activePage === 'parts-3d' ? 'var(--ci-primary)' : 'var(--text-secondary)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    cursor: 'pointer', transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={e => {
+                    if (activePage !== 'parts-3d') e.currentTarget.style.background = 'var(--surface-border)';
+                    setHoveredButton('parts-3d');
+                  }}
+                  onMouseLeave={e => {
+                    if (activePage !== 'parts-3d') e.currentTarget.style.background = 'transparent';
+                    setHoveredButton(null);
+                  }}
+                >
+                  <Box size={18} />
+                </button>
+                <SidebarTooltip text="부품별 3D 가이드 (Beta)" visible={!isOpen && hoveredButton === 'parts-3d'} />
+              </div>
 
               {hasFaq && (
                 <div style={{ position: 'relative' }}>

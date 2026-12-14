@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import Hero from './components/Hero';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
@@ -12,6 +12,8 @@ import FaqBoard from './components/FaqBoard';
 import useSecurity from './hooks/useSecurity';
 import { useGuides } from './context/GuideContext';
 
+const BikePartsViewer = lazy(() => import('./components/BikePartsViewer'));
+
 const isFaqRoute = (hash, faqs) => {
   if (!hash) return false;
   return hash === 'faq' || (Array.isArray(faqs) && faqs.some(f => f.id.toLowerCase() === hash.toLowerCase()));
@@ -20,6 +22,7 @@ const isFaqRoute = (hash, faqs) => {
 const isValidRoute = (hash, items, faqs) => {
   return (
     hash === 'troubleshooting-wizard' ||
+    hash === 'parts-3d' ||
     hash === 'not-found' ||
     isFaqRoute(hash, faqs) ||
     items.some(item => item.id === hash)
@@ -98,6 +101,11 @@ function App() {
 
     if (activePage === 'troubleshooting-wizard') {
       document.title = 'Xenie (자가진단 마법사) - 엑스트론 가이드';
+      return;
+    }
+
+    if (activePage === 'parts-3d') {
+      document.title = '3D 부품 가이드 (Beta) - 엑스트론 가이드';
       return;
     }
 
@@ -200,6 +208,10 @@ function App() {
             <Hero key="hero" setActivePage={setActivePage} onOpenSearch={handleOpenSearch} />
           ) : activePage === 'troubleshooting-wizard' ? (
             <TroubleshootingWizard key="wizard" setActivePage={setActivePage} />
+          ) : activePage === 'parts-3d' ? (
+            <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>부품 가이드를 불러오는 중...</div>}>
+              <BikePartsViewer key="parts-3d" setActivePage={setActivePage} />
+            </Suspense>
           ) : isFaqRoute(activePage, faqItems) ? (
             <FaqBoard key="faq" activePage={activePage} setActivePage={setActivePage} />
           ) : (
