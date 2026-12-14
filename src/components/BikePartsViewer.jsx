@@ -4,10 +4,10 @@ import {
   Eye,
   EyeOff,
   RotateCcw,
+  ChevronLeft,
   ChevronRight,
   AlertCircle,
   BookOpen,
-  ArrowLeft,
 } from 'lucide-react';
 import { BIKE_VIEWS } from '../data/bikeParts';
 import { useGuides } from '../context/GuideContext';
@@ -24,7 +24,17 @@ function BikePartsViewer({ setActivePage }) {
 
   const handleSelectView = (view) => {
     setActiveViewId(view.id);
-    setSelectedPartId(view.defaultPartId || view.parts?.[0]?.id || '');
+    const hasCurrentPart = view.parts?.some((p) => p.id === selectedPartId);
+    if (!hasCurrentPart) {
+      setSelectedPartId(view.defaultPartId || view.parts?.[0]?.id || '');
+    }
+  };
+
+  const handleStepView = (direction) => {
+    if (BIKE_VIEWS.length <= 1) return;
+    const currentIndex = BIKE_VIEWS.findIndex((v) => v.id === activeView.id);
+    const nextIndex = (currentIndex + direction + BIKE_VIEWS.length) % BIKE_VIEWS.length;
+    handleSelectView(BIKE_VIEWS[nextIndex]);
   };
 
   const handleResetView = () => {
@@ -43,8 +53,8 @@ function BikePartsViewer({ setActivePage }) {
   };
 
   return (
-    <div style={{ maxWidth: '1120px', margin: '0 auto', padding: '1rem 0 3rem' }}>
-      {/* 상단 헤더 */}
+    <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '0.5rem 0 3rem' }}>
+      {/* 상단 설명 및 (다중 뷰 확장 시) 뷰 전환 탭 */}
       <div
         style={{
           display: 'flex',
@@ -52,38 +62,13 @@ function BikePartsViewer({ setActivePage }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '0.75rem',
-          marginBottom: '1.25rem',
+          marginBottom: '1rem',
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-            <button
-              onClick={() => setActivePage(null)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                padding: '0.3rem 0.6rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--surface-border)',
-                background: 'var(--surface-color)',
-                color: 'var(--text-secondary)',
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft size={14} /> 홈
-            </button>
-          </div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-            부품별 가이드
-          </h1>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: '0.25rem 0 0' }}>
-            {activeView.description}
-          </p>
-        </div>
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: 0 }}>
+          {activeView.description}
+        </p>
 
-        {/* 상세 뷰가 2개 이상 등록되면 자동으로 전환 탭 표시 */}
         {BIKE_VIEWS.length > 1 && (
           <div
             style={{
@@ -121,81 +106,144 @@ function BikePartsViewer({ setActivePage }) {
         )}
       </div>
 
-      {/* 메인 2단 레이아웃: 좌측 제품 사진 + 핀 / 우측 부품 상세 매뉴얼 */}
+      {/* 상단: 순백색(#FFFFFF) 쇼룸 영역 + 제품 사진 + 핀 */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '1.25rem',
-          alignItems: 'start',
+          background: '#FFFFFF',
+          border: '1px solid var(--surface-border)',
+          borderRadius: 'var(--radius-lg, 16px)',
+          overflow: 'hidden',
+          marginBottom: '1.25rem',
+          boxShadow: '0 4px 20px rgba(15, 23, 42, 0.03)',
         }}
       >
-        {/* 좌측: 제품 사진 및 핫스팟 */}
+        {/* 우측 상단 미니멀 컨트롤 바 */}
         <div
           style={{
-            background: '#ffffff',
-            border: '1px solid var(--surface-border)',
-            borderRadius: 'var(--radius-lg, 16px)',
-            overflow: 'hidden',
-            boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0.65rem 1.15rem',
+            background: '#FFFFFF',
+            borderBottom: '1px solid #f1f5f9',
           }}
         >
-          {/* 상단 툴바 */}
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+            {activeView.label}
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <button
+              onClick={() => setShowHotspots((v) => !v)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+                padding: '0.32rem 0.65rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--surface-border)',
+                background: '#FFFFFF',
+                color: 'var(--text-secondary)',
+                fontSize: '0.76rem',
+                cursor: 'pointer',
+              }}
+            >
+              {showHotspots ? <EyeOff size={13} /> : <Eye size={13} />}
+              {showHotspots ? '핀 숨김' : '핀 표시'}
+            </button>
+            <button
+              onClick={handleResetView}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+                padding: '0.32rem 0.65rem',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--surface-border)',
+                background: '#FFFFFF',
+                color: 'var(--text-secondary)',
+                fontSize: '0.76rem',
+                cursor: 'pointer',
+              }}
+            >
+              <RotateCcw size={13} />
+              초기화
+            </button>
+          </div>
+        </div>
+
+        {/* 넓고 깔끔한 #FFFFFF 배경 중앙에 자전거 배치 */}
+        <div
+          style={{
+            position: 'relative',
+            background: '#FFFFFF',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '1rem 1.5rem 0.5rem',
+          }}
+        >
+          {BIKE_VIEWS.length > 1 && (
+            <>
+              <button
+                onClick={() => handleStepView(-1)}
+                aria-label="이전 각도"
+                title="이전 각도"
+                style={{
+                  position: 'absolute',
+                  left: '1rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '999px',
+                  border: '1px solid var(--surface-border)',
+                  background: 'rgba(255, 255, 255, 0.92)',
+                  color: 'var(--text-secondary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+                  zIndex: 6,
+                }}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                onClick={() => handleStepView(1)}
+                aria-label="다음 각도"
+                title="다음 각도"
+                style={{
+                  position: 'absolute',
+                  right: '1rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '999px',
+                  border: '1px solid var(--surface-border)',
+                  background: 'rgba(255, 255, 255, 0.92)',
+                  color: 'var(--text-secondary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.08)',
+                  zIndex: 6,
+                }}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </>
+          )}
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '0.65rem 1rem',
-              borderBottom: '1px solid var(--surface-border)',
-              background: '#f8fafc',
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
+              position: 'relative',
+              width: '100%',
+              maxWidth: '540px',
+              background: '#FFFFFF',
             }}
           >
-            <span style={{ fontWeight: 600 }}>{activeView.label}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <button
-                onClick={() => setShowHotspots((v) => !v)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  padding: '0.3rem 0.6rem',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--surface-border)',
-                  background: '#ffffff',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.76rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {showHotspots ? <EyeOff size={13} /> : <Eye size={13} />}
-                {showHotspots ? '핀 숨김' : '핀 표시'}
-              </button>
-              <button
-                onClick={handleResetView}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  padding: '0.3rem 0.6rem',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--surface-border)',
-                  background: '#ffffff',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.76rem',
-                  cursor: 'pointer',
-                }}
-              >
-                <RotateCcw size={13} />
-                초기화
-              </button>
-            </div>
-          </div>
-
-          {/* 제품 이미지 + 핀 */}
-          <div style={{ position: 'relative', width: '100%', background: '#e5e7eb', overflow: 'hidden' }}>
             <img
               src={activeView.image}
               alt={activeView.imageAlt || activeView.label}
@@ -204,6 +252,7 @@ function BikePartsViewer({ setActivePage }) {
                 height: 'auto',
                 display: 'block',
                 userSelect: 'none',
+                background: '#FFFFFF',
               }}
             />
             {showHotspots &&
@@ -233,8 +282,8 @@ function BikePartsViewer({ setActivePage }) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       boxShadow: isSelected
-                        ? '0 0 0 5px rgba(114, 191, 68, 0.35), 0 4px 12px rgba(0,0,0,0.3)'
-                        : '0 2px 8px rgba(0,0,0,0.3)',
+                        ? '0 0 0 5px rgba(114, 191, 68, 0.35), 0 4px 12px rgba(0,0,0,0.28)'
+                        : '0 2px 8px rgba(0,0,0,0.25)',
                       transition: 'all 0.2s ease',
                       zIndex: isSelected ? 5 : 2,
                     }}
@@ -244,79 +293,84 @@ function BikePartsViewer({ setActivePage }) {
                 );
               })}
           </div>
-
-          {/* 하단 빠른 부품 선택 칩 (모바일 보조) */}
-          <div
-            style={{
-              padding: '0.75rem 1rem',
-              borderTop: '1px solid var(--surface-border)',
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.45rem',
-            }}
-          >
-            {parts.map((part) => {
-              const isSelected = part.id === selectedPart?.id;
-              return (
-                <button
-                  key={part.id}
-                  onClick={() => setSelectedPartId(part.id)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    padding: '0.38rem 0.7rem',
-                    borderRadius: '999px',
-                    border: isSelected ? '1px solid var(--ci-primary)' : '1px solid var(--surface-border)',
-                    background: isSelected ? 'var(--ci-primary-light)' : '#ffffff',
-                    color: isSelected ? 'var(--ci-primary)' : 'var(--text-secondary)',
-                    fontSize: '0.8rem',
-                    fontWeight: isSelected ? 700 : 500,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '18px',
-                      height: '18px',
-                      borderRadius: '999px',
-                      background: isSelected ? 'var(--ci-primary)' : '#cbd5e1',
-                      color: '#ffffff',
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {part.number}
-                  </span>
-                  {part.shortName}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* 우측: 선택된 부품 상세 & 관련 매뉴얼 패널 */}
-        {selectedPart && (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${activeView.id}-${selectedPart.id}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              style={{
-                background: '#ffffff',
-                border: '1px solid var(--surface-border)',
-                borderRadius: 'var(--radius-lg, 16px)',
-                padding: '1.25rem',
-                boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+        {/* 쇼룸 하단: 가로 중앙 정렬 빠른 선택 칩 */}
+        <div
+          style={{
+            padding: '0.85rem 1.25rem 1.1rem',
+            background: '#FFFFFF',
+            borderTop: '1px solid #f1f5f9',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: '0.5rem',
+          }}
+        >
+          {parts.map((part) => {
+            const isSelected = part.id === selectedPart?.id;
+            return (
+              <button
+                key={part.id}
+                onClick={() => setSelectedPartId(part.id)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.38rem',
+                  padding: '0.4rem 0.8rem',
+                  borderRadius: '999px',
+                  border: isSelected ? '1px solid var(--ci-primary)' : '1px solid var(--surface-border)',
+                  background: isSelected ? 'var(--ci-primary-light)' : '#FFFFFF',
+                  color: isSelected ? 'var(--ci-primary)' : 'var(--text-secondary)',
+                  fontSize: '0.82rem',
+                  fontWeight: isSelected ? 700 : 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                }}
+              >
+                <span
+                  style={{
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '999px',
+                    background: isSelected ? 'var(--ci-primary)' : '#cbd5e1',
+                    color: '#ffffff',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {part.number}
+                </span>
+                {part.shortName}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 하단: 선택된 부품 상세 & 관련 매뉴얼 (가로로 넓게 펼쳐지는 카드) */}
+      {selectedPart && (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${activeView.id}-${selectedPart.id}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid var(--surface-border)',
+              borderRadius: 'var(--radius-lg, 16px)',
+              padding: '1.35rem 1.5rem',
+              boxShadow: '0 4px 20px rgba(15, 23, 42, 0.03)',
+            }}
+          >
+            {/* 부품 헤더 (가로 전체) */}
+            <div style={{ marginBottom: '1.15rem', paddingBottom: '1rem', borderBottom: '1px solid #f1f5f9' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.45rem' }}>
                 <span
                   style={{
                     width: '26px',
@@ -345,22 +399,30 @@ function BikePartsViewer({ setActivePage }) {
                 >
                   {selectedPart.category}
                 </span>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+                  {selectedPart.name}
+                </h2>
               </div>
-
-              <h2 style={{ fontSize: '1.22rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 0.45rem' }}>
-                {selectedPart.name}
-              </h2>
-              <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'var(--text-secondary)', margin: '0 0 1.15rem' }}>
+              <p style={{ fontSize: '0.9rem', lineHeight: 1.55, color: 'var(--text-secondary)', margin: 0 }}>
                 {selectedPart.summary}
               </p>
+            </div>
 
+            {/* 하단 본문: 좌(자주 발생하는 문제) / 우(연결된 매뉴얼 목록) 가로 2열 배치 */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                gap: '1.25rem',
+                alignItems: 'start',
+              }}
+            >
               {/* 자주 발생하는 문제 */}
               <div
                 style={{
                   background: '#f8fafc',
                   borderRadius: 'var(--radius-md)',
-                  padding: '0.9rem 1rem',
-                  marginBottom: '1.15rem',
+                  padding: '1rem 1.15rem',
                 }}
               >
                 <div
@@ -368,10 +430,10 @@ function BikePartsViewer({ setActivePage }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.4rem',
-                    fontSize: '0.82rem',
+                    fontSize: '0.85rem',
                     fontWeight: 700,
                     color: 'var(--text-primary)',
-                    marginBottom: '0.5rem',
+                    marginBottom: '0.6rem',
                   }}
                 >
                   <AlertCircle size={15} color="var(--ci-primary)" />
@@ -381,9 +443,9 @@ function BikePartsViewer({ setActivePage }) {
                   style={{
                     margin: 0,
                     paddingLeft: '1.15rem',
-                    fontSize: '0.83rem',
+                    fontSize: '0.85rem',
                     color: 'var(--text-secondary)',
-                    lineHeight: 1.6,
+                    lineHeight: 1.65,
                   }}
                 >
                   {selectedPart.symptoms.map((sym, idx) => (
@@ -392,14 +454,14 @@ function BikePartsViewer({ setActivePage }) {
                 </ul>
               </div>
 
-              {/* 연결된 매뉴얼 목록 */}
+              {/* 관련 매뉴얼 및 해결 가이드 */}
               <div>
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.4rem',
-                    fontSize: '0.84rem',
+                    fontSize: '0.85rem',
                     fontWeight: 700,
                     color: 'var(--text-primary)',
                     marginBottom: '0.6rem',
@@ -429,7 +491,7 @@ function BikePartsViewer({ setActivePage }) {
                           gap: '0.75rem',
                           width: '100%',
                           textAlign: 'left',
-                          padding: '0.75rem 0.9rem',
+                          padding: '0.75rem 0.95rem',
                           borderRadius: 'var(--radius-md)',
                           border: '1px solid var(--surface-border)',
                           background: '#ffffff',
@@ -468,7 +530,7 @@ function BikePartsViewer({ setActivePage }) {
                           {resolved.summary && (
                             <div
                               style={{
-                                fontSize: '0.77rem',
+                                fontSize: '0.78rem',
                                 color: 'var(--text-secondary)',
                                 marginTop: '0.2rem',
                                 overflow: 'hidden',
@@ -486,10 +548,10 @@ function BikePartsViewer({ setActivePage }) {
                   })}
                 </div>
               </div>
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      )}
     </div>
   );
 }
