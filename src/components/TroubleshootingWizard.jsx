@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, RotateCcw, Sparkles, Lightbulb, Search, CheckCircle2, BookOpen, ExternalLink, MessageCircle } from 'lucide-react';
 import { useGuides } from '../context/GuideContext';
@@ -50,16 +50,37 @@ function TroubleshootingWizard({ setActivePage }) {
 
   const currentData = wizardFlow ? wizardFlow[currentNode] : null;
 
+  // 롤링 티커용 중간 분기 증상 예시 추출 (start 및 cat_* 게이트가 아닌 실제 세부 질문으로 직통 진입)
+  const rollingOptions = useMemo(() => {
+    if (!wizardFlow) return [];
+    const midCategoryIds = ['cat_electric', 'cat_electric_on', 'cat_drive', 'cat_safety', 'cat_gear', 'cat_light', 'cat_noise'];
+    const buckets = midCategoryIds
+      .map(id => (wizardFlow[id]?.options || []).filter(opt => opt.label && opt.label.trim() !== '' && opt.next && !opt.next.startsWith('cat_')))
+      .filter(list => list.length > 0);
+
+    // 각 분야별 증상이 골고루 번갈아 나오도록 라운드 로빈 정렬
+    const interleaved = [];
+    const maxLen = buckets.reduce((max, b) => Math.max(max, b.length), 0);
+    for (let i = 0; i < maxLen; i++) {
+      for (const bucket of buckets) {
+        if (bucket[i]) interleaved.push(bucket[i]);
+      }
+    }
+
+    if (interleaved.length > 0) return interleaved;
+    return (wizardFlow.start?.options || []).filter(opt => opt.label && opt.label.trim() !== '');
+  }, [wizardFlow]);
+
   // start 단계에서 자주 찾는 증상 롤링 타이머 (3.5초 주기)
   useEffect(() => {
-    if (currentNode !== 'start' || !currentData?.options || currentData.options.length <= 1 || isTickerHovered) {
+    if (currentNode !== 'start' || rollingOptions.length <= 1 || isTickerHovered) {
       return;
     }
     const interval = setInterval(() => {
-      setTickerIndex((prev) => (prev + 1) % currentData.options.length);
+      setTickerIndex((prev) => (prev + 1) % rollingOptions.length);
     }, 3500);
     return () => clearInterval(interval);
-  }, [currentNode, currentData?.options, isTickerHovered]);
+  }, [currentNode, rollingOptions.length, isTickerHovered]);
 
   if (!wizardFlow || !currentData) {
     return (
@@ -96,8 +117,8 @@ function TroubleshootingWizard({ setActivePage }) {
     );
   }
 
-  const currentRollingOption = validButtonOptions.length > 0 
-    ? validButtonOptions[tickerIndex % validButtonOptions.length] 
+  const currentRollingOption = rollingOptions.length > 0 
+    ? rollingOptions[tickerIndex % rollingOptions.length] 
     : null;
 
   // 최종 결과 노드의 연결 문서 확인 (실제 가이드 또는 FAQ에 존재하는 ID인지 검증)
