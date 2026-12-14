@@ -22,7 +22,7 @@ const isFaqRoute = (hash, faqs) => {
 const isValidRoute = (hash, items, faqs) => {
   return (
     hash === 'troubleshooting-wizard' ||
-    hash === 'parts-3d' ||
+    hash === 'parts-guide' ||
     hash === 'not-found' ||
     isFaqRoute(hash, faqs) ||
     items.some(item => item.id === hash)
@@ -104,8 +104,8 @@ function App() {
       return;
     }
 
-    if (activePage === 'parts-3d') {
-      document.title = '3D 부품 가이드 (Beta) - 엑스트론 가이드';
+    if (activePage === 'parts-guide') {
+      document.title = '부품별 가이드 - 엑스트론 가이드';
       return;
     }
 
@@ -208,9 +208,9 @@ function App() {
             <Hero key="hero" setActivePage={setActivePage} onOpenSearch={handleOpenSearch} />
           ) : activePage === 'troubleshooting-wizard' ? (
             <TroubleshootingWizard key="wizard" setActivePage={setActivePage} />
-          ) : activePage === 'parts-3d' ? (
-            <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>부품 가이드를 불러오는 중...</div>}>
-              <BikePartsViewer key="parts-3d" setActivePage={setActivePage} />
+          ) : activePage === 'parts-guide' ? (
+            <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>부품별 가이드를 불러오는 중...</div>}>
+              <BikePartsViewer key="parts-guide" setActivePage={setActivePage} />
             </Suspense>
           ) : isFaqRoute(activePage, faqItems) ? (
             <FaqBoard key="faq" activePage={activePage} setActivePage={setActivePage} />
