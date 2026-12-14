@@ -44,6 +44,9 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isInitialRouteResolved, setIsInitialRouteResolved] = useState(false);
+  const [historyDepth, setHistoryDepth] = useState(0);
+  const isPopStateRef = React.useRef(false);
+  const prevActivePageRef = React.useRef(activePage);
 
   const handleOpenSearch = useCallback(() => {
     setIsSearchOpen(true);
@@ -145,19 +148,27 @@ function App() {
   // URL 해시 동기화 로직
   useEffect(() => {
     // 1. 상태(activePage)가 바뀔 때 브라우저 주소 표시줄 업데이트
-    if (activePage) {
-      if (window.location.hash !== `#${activePage}`) {
-        window.history.pushState(null, '', `#${activePage}`);
-      }
-    } else if (isInitialRouteResolved) {
-      // activePage가 null(메인화면)일 경우 해시 제거 (초기 로딩 완료 후에만)
-      if (window.location.hash) {
-        window.history.pushState(null, '', window.location.pathname + window.location.search);
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+    } else if (prevActivePageRef.current !== activePage) {
+      if (activePage) {
+        if (window.location.hash !== `#${activePage}`) {
+          window.history.pushState(null, '', `#${activePage}`);
+          setHistoryDepth(prev => prev + 1);
+        }
+      } else if (isInitialRouteResolved) {
+        if (window.location.hash) {
+          window.history.pushState(null, '', window.location.pathname + window.location.search);
+          setHistoryDepth(prev => prev + 1);
+        }
       }
     }
+    prevActivePageRef.current = activePage;
 
     // 2. 브라우저 뒤로/앞으로 가기 버튼 리스너
     const handleHashChange = () => {
+      isPopStateRef.current = true;
+      setHistoryDepth(prev => Math.max(0, prev - 1));
       const currentHash = window.location.hash.replace('#', '');
       if (currentHash && isValidRoute(currentHash, allGuideItems, faqItems)) {
         setActivePage(currentHash);
@@ -174,6 +185,14 @@ function App() {
       window.removeEventListener('popstate', handleHashChange);
     };
   }, [activePage, allGuideItems, faqItems, isInitialRouteResolved]);
+
+  const handleGoBack = useCallback(() => {
+    if (historyDepth > 0) {
+      window.history.back();
+    } else {
+      setActivePage(null);
+    }
+  }, [historyDepth]);
 
   return (
     <div className="app-layout">
@@ -196,7 +215,7 @@ function App() {
         className="main-content"
         onScroll={handleMainScroll}
       >
-        <Header activePage={activePage} setActivePage={setActivePage} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+        <Header activePage={activePage} setActivePage={setActivePage} onGoBack={handleGoBack} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
         <main className="page-container">
           {isGuidesLoading || isFaqLoading || !isInitialRouteResolved ? (
             <div key="loading" style={{ height: '70vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: 'var(--text-secondary)' }}>

@@ -13,6 +13,11 @@
   - `ResultItemID`가 `'결과생성대기중'`이거나 미연결 상태인 경우 에러 화면(`not-found`)으로 이동하지 않고 준비 중 안내 및 **카카오톡 채널 상담하기** 버튼을 제공하도록 예외 처리를 보강했습니다.
 - **시작 화면(`start`) 롤링 티커 유지 및 전체 대분류 선택지 기본 노출**
   - 기존 `start` 화면에서 검색어가 없을 때 1줄 롤링 티커만 보이고 대분류 목록이 숨겨져 있던 UX를 개선하여, 상단 **자주 찾는 증상 예시 롤링 티커**는 그대로 유지(클릭 시 해당 분기로 즉시 진입)하면서 하단에 **`start` 노드의 전체 대분류 버튼 리스트**가 기본으로 함께 노출되도록 수정했습니다.
+- **롤링 티커에 중간 세부 증상 예시 노출 및 직통 분기 연결**
+  - 롤링 티커가 `start` 대분류 명칭 대신 실제 세부 증상(`cat_electric`, `cat_electric_on`, `cat_drive`, `cat_safety`, `cat_gear`, `cat_light`, `cat_noise` 하위 구체적 증상)을 분야별로 번갈아 노출하도록 개선했습니다. 티커 클릭 시 해당 증상의 다음 세부 질문 노드로 즉시 이동해 진단을 이어갈 수 있습니다.
+- **자가진단 시트(`자가진단봇`) 사지선다 세분화 및 `AS-manual` `Hold` 항목 57건 연동**
+  - `자가진단봇` 시트의 12개 과밀·복합 노드를 2~4지선다(1질문=1관찰 기준)로 세분화하여 총 64개 질문 노드로 재구성했습니다.
+  - 기존 `'결과생성대기중'` 57개 결과 노드에 고유 `ItemID`를 부여하고, 1번 시트(`AS-manual`) 하단에 `Status = Hold` 상태로 57개 항목을 사전 생성해 두었습니다. 향후 문서 작성 완료 후 `Status`만 `BranchDeploy`/`Deploy`로 변경하면 마법사 결과 카드와 자동 연결됩니다.
 
 ---
 
@@ -21,6 +26,18 @@
 ### 🔧 수정 및 개선 (Fixes & Improvements)
 - **파비콘 CDN URL 환경변수 치환 적용 (`index.html`)**
   - 기존에 직접 하드코딩되어 있던 파비콘 경로(`https://cdn.xtron-guide.kr/Common-logo/X_logo_black_v2.webp`)를 Vite HTML 환경변수 치환 문법인 `%VITE_CDN_URL%/Common-logo/X_logo_black_v2.webp`로 변경하여, `.env` 및 Vercel 환경변수(`VITE_CDN_URL`)가 `index.html`에도 일관되게 반영되도록 개선했습니다.
+
+---
+
+## 📅 [2026-11-27] 품질 보증 안내 및 부품별 점검·교체 주기 가이드 추가 (`BranchDeploy`)
+
+### ✨ 신규 콘텐츠 및 메뉴 등록
+- **품질 보증 안내 문서 추가 (`src/data/markdown/basic/warranty-policy.md`)**
+  - 2026년 1월 1일 이전/이후 구매 기준별 무상 보증 기간 비교표 및 세부 기준(프레임, 배터리·모터, 컨트롤러·전기 계통, 소모품 제외)을 GFM 마크다운 표와 GitHub Alerts(`[!IMPORTANT]`, `[!NOTE]`)로 작성했습니다.
+- **부품별 점검 및 교체 주기 문서 추가 (`src/data/markdown/basic/maintenance-cycle.md`)**
+  - 14개 주요 부품 × 5개 주행거리(기간) 구간별 점검(`✔️`) 및 적극 점검/교체 권장(`🔄`) 기준표를 GFM 마크다운으로 작성했습니다.
+- **Google Sheets CMS 메뉴 등록 (`AS메뉴얼` → `AS-manual` 탭)**
+  - 신규 대분류 `품질 보증 및 점검`(`warranty`) 하위에 `품질 보증 안내`(`warranty-policy`) 및 `부품별 점검 및 교체 주기`(`maintenance-cycle`) 메뉴를 `Status: BranchDeploy` 상태로 추가했습니다.
 
 ---
 

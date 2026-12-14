@@ -1,16 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useGuides } from '../context/GuideContext';
-import { Home, LayoutGrid, MessageCircle, ShoppingBag, MapPin, Tag, Youtube } from 'lucide-react';
+import { Home, ArrowLeft, LayoutGrid, MessageCircle, ShoppingBag, MapPin, Tag, Youtube } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
 
-function Header({ activePage, setActivePage, isOpen, setIsOpen }) {
+function Header({ activePage, setActivePage, onGoBack, isOpen, setIsOpen }) {
   const { allGuideItems, faqItems } = useGuides();
   const guide = activePage ? allGuideItems.find(item => item.id === activePage) : null;
   const isWizard = activePage === 'troubleshooting-wizard';
+  const isPartsGuide = activePage === 'parts-guide';
   const isFaq = activePage === 'faq' || Boolean(activePage && faqItems && faqItems.some(f => f.id.toLowerCase() === activePage.toLowerCase()));
-  const showBreadcrumb = guide || isWizard || isFaq;
-  const titleText = isWizard ? 'Xenie (자가진단 마법사)' : isFaq ? '빠른 답변 (FAQ)' : (guide ? guide.title : '');
+  const showBreadcrumb = guide || isWizard || isFaq || isPartsGuide;
+  const titleText = isWizard ? 'Xenie (자가진단 마법사)' : isFaq ? '빠른 답변 (FAQ)' : isPartsGuide ? '부품별 가이드' : (guide ? guide.title : '');
 
   // 툴팁 상태 관리 (홈 버튼, 퀵메뉴 버튼)
   const [hoveredButton, setHoveredButton] = useState(null);
@@ -83,10 +84,53 @@ function Header({ activePage, setActivePage, isOpen, setIsOpen }) {
           )}
           {showBreadcrumb && (
             <>
+              {/* 이전으로(뒤로가기) 아이콘 버튼 */}
+              <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                <button
+                  onClick={() => {
+                    if (onGoBack) {
+                      onGoBack();
+                    } else {
+                      setActivePage(null);
+                    }
+                    setHoveredButton(null);
+                  }}
+                  aria-label="이전으로"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '8px',
+                    transition: 'all 0.2s',
+                    flexShrink: 0
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.background = 'var(--surface-border)';
+                    e.currentTarget.style.color = 'var(--ci-primary)';
+                    setHoveredButton('back');
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.background = 'transparent';
+                    e.currentTarget.style.color = 'var(--text-secondary)';
+                    setHoveredButton(null);
+                  }}
+                >
+                  <ArrowLeft size={19} />
+                </button>
+                <HeaderTooltip text="이전으로" visible={hoveredButton === 'back'} position="bottom" />
+              </div>
+
               {/* 처음으로 아이콘 버튼 및 사이드바 일관 다크 플로팅 툴팁 */}
               <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
                 <button 
                   onClick={() => { setActivePage(null); setHoveredButton(null); }}
+                  aria-label="처음으로"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
