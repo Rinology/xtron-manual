@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, RotateCcw, Sparkles, Lightbulb, Search } from 'lucide-react';
+import { ChevronRight, RotateCcw, Sparkles, Lightbulb, Search, CheckCircle2, BookOpen, ExternalLink, MessageCircle } from 'lucide-react';
 import { useGuides } from '../context/GuideContext';
 
 function TroubleshootingWizard({ setActivePage }) {
-  const { wizardFlow, isWizardLoading } = useGuides();
+  const { wizardFlow, isWizardLoading, allGuideItems, faqItems } = useGuides();
   const [currentNode, setCurrentNode] = useState('start');
   const [history, setHistory] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -81,7 +81,13 @@ function TroubleshootingWizard({ setActivePage }) {
     );
   }
   
-  let displayOptions = currentData.options || [];
+  // OptionLabel이 비어 있고 NextNodeID도 없는 최종 진단 결과 노드 판별
+  const rawOptions = currentData.options || [];
+  const validButtonOptions = rawOptions.filter(opt => opt.label && opt.label.trim() !== '');
+  const resultOnlyOption = rawOptions.find(opt => (!opt.label || opt.label.trim() === '') && !opt.next);
+  const isResultNode = currentNode !== 'start' && validButtonOptions.length === 0 && Boolean(resultOnlyOption);
+
+  let displayOptions = validButtonOptions;
   if (currentNode === 'start' && searchQuery.trim() !== '') {
     const query = searchQuery.toLowerCase();
     displayOptions = displayOptions.filter(opt => 
@@ -90,9 +96,19 @@ function TroubleshootingWizard({ setActivePage }) {
     );
   }
 
-  const currentRollingOption = currentData.options && currentData.options.length > 0 
-    ? currentData.options[tickerIndex % currentData.options.length] 
+  const currentRollingOption = validButtonOptions.length > 0 
+    ? validButtonOptions[tickerIndex % validButtonOptions.length] 
     : null;
+
+  // 최종 결과 노드의 연결 문서 확인 (실제 가이드 또는 FAQ에 존재하는 ID인지 검증)
+  const resultTargetId = isResultNode && resultOnlyOption?.result ? resultOnlyOption.result.trim() : '';
+  const matchedGuide = resultTargetId && resultTargetId !== '결과생성대기중'
+    ? (allGuideItems || []).find(g => g.id === resultTargetId)
+    : null;
+  const matchedFaq = resultTargetId && resultTargetId !== '결과생성대기중'
+    ? (faqItems || []).find(f => f.id.toLowerCase() === resultTargetId.toLowerCase())
+    : null;
+  const hasValidResultLink = Boolean(matchedGuide || matchedFaq);
 
   return (
     <div style={{ paddingBottom: '4rem', paddingTop: '1rem' }}>
@@ -129,10 +145,122 @@ function TroubleshootingWizard({ setActivePage }) {
               transition={{ duration: 0.2 }}
               style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
             >
-              {currentNode !== 'start' && (
+              {currentNode !== 'start' && !isResultNode && (
                 <h3 style={{ fontSize: '1.6rem', color: 'var(--text-primary)', marginBottom: '1.5rem', lineHeight: 1.4 }}>
                   {currentData.question}
                 </h3>
+              )}
+
+              {/* 최종 진단 결과 노드: 빈 [>] 버튼 대신 진단 결과 카드 렌더링 */}
+              {isResultNode && (
+                <div style={{
+                  background: 'var(--bg-color)',
+                  border: '1.5px solid var(--ci-primary)',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '1.75rem',
+                  boxShadow: 'var(--shadow-md)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1.25rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--ci-primary)' }}>
+                    <div style={{
+                      background: 'var(--ci-primary-light)',
+                      padding: '0.45rem',
+                      borderRadius: '10px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <CheckCircle2 size={20} />
+                    </div>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.02em' }}>
+                      진단 결과
+                    </span>
+                  </div>
+
+                  <p style={{
+                    fontSize: '1.12rem',
+                    lineHeight: 1.7,
+                    color: 'var(--text-primary)',
+                    margin: 0,
+                    fontWeight: 500,
+                    whiteSpace: 'pre-line'
+                  }}>
+                    {currentData.question}
+                  </p>
+
+                  <div style={{
+                    paddingTop: '1rem',
+                    borderTop: '1px dashed var(--surface-border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem'
+                  }}>
+                    {hasValidResultLink ? (
+                      <button
+                        onClick={() => {
+                          setActivePage(matchedFaq ? matchedFaq.id : matchedGuide.id);
+                          window.scrollTo({ top: 0, behavior: 'instant' });
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          background: 'var(--ci-primary)',
+                          color: 'var(--ci-white)',
+                          border: 'none',
+                          padding: '0.75rem 1.25rem',
+                          borderRadius: 'var(--radius-md)',
+                          fontSize: '0.95rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          boxShadow: 'var(--shadow-sm)',
+                          transition: 'opacity 0.2s'
+                        }}
+                        onMouseEnter={e => { e.currentTarget.style.opacity = '0.9'; }}
+                        onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+                      >
+                        <BookOpen size={17} />
+                        <span>
+                          {matchedGuide
+                            ? `상세 매뉴얼 보기: ${matchedGuide.title.replace(/^ㄴ\s*/, '')}`
+                            : `관련 FAQ 보기: ${matchedFaq.question}`}
+                        </span>
+                        <ExternalLink size={15} />
+                      </button>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', width: '100%' }}>
+                        <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                          상세 안내 매뉴얼이 준비 중입니다. 추가 점검이 필요하시면 고객센터로 문의해 주세요.
+                        </span>
+                        <a
+                          href="https://pf.kakao.com/_xhxhRZxl/chat"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.45rem',
+                            background: '#FEE500',
+                            color: '#191919',
+                            padding: '0.6rem 1.05rem',
+                            borderRadius: 'var(--radius-md)',
+                            fontSize: '0.88rem',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                            boxShadow: 'var(--shadow-sm)'
+                          }}
+                        >
+                          <MessageCircle size={16} />
+                          카카오톡 상담하기
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
               
               {currentNode === 'start' && (
@@ -251,8 +379,8 @@ function TroubleshootingWizard({ setActivePage }) {
                 </div>
               )}
               
-              {/* start 단계에서 검색어가 있거나, start 단계가 아닌 경우 옵션 리스트 표시 */}
-              {(currentNode !== 'start' || searchQuery.trim() !== '') && (
+              {/* 일반 선택지 리스트 표시 (start 단계에서는 롤링 티커 아래에 대분류 목록 기본 노출) */}
+              {!isResultNode && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                   {displayOptions.length > 0 ? displayOptions.map((option, idx) => (
                     <button
