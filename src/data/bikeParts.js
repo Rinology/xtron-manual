@@ -50,9 +50,10 @@ const PART_DETAILS = {
       '올바른 충전 순서 및 겨울철 장기 보관법',
     ],
     guides: [
-      { id: 'error-power', fallbackTitle: '전원이 켜지지 않아요 (Error 01)' },
-      { id: 'battery-ktx-4pin', fallbackTitle: 'KTX 외장형 4핀 커넥터 모델' },
-      { id: 'battery-ktx-6pin', fallbackTitle: 'KTX 외장형 6핀 커넥터 모델' },
+      { id: 'error-power-1', fallbackTitle: '전원 안 켜짐 — 배터리 결합·버튼 점검' },
+      { id: 'error-power-2', fallbackTitle: '전원 안 켜짐 — 완충 후 무반응·배선 점검' },
+      { id: 'battery-ktx-4pin', fallbackTitle: 'KTX 배터리 탈착 (4핀)' },
+      { id: 'battery-ktx-6pin', fallbackTitle: 'KTX 배터리 탈착 (6핀)' },
       { id: 'charging', fallbackTitle: '배터리 충전 방법 (공통)' },
       { id: 'battery-care', fallbackTitle: '겨울철/장기 보관법' },
     ],
