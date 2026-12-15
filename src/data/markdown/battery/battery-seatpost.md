@@ -9,7 +9,7 @@
 내용을 여기에 작성해 주세요.
 (각 단계별 설명과 함께 아래 이미지 자리에 사진을 교체하면 됩니다.)
 
-![싯포스트 배터리 장착](https://placehold.co/600x360?text=%EC%8B%AF%ED%8F%AC%EC%8A%A4%ED%8A%B8+%EB%B0%B0%ED%84%B0%EB%A6%AC+%EC%9E%A5%EC%B0%A9)
+![싯포스트 배터리 장착](https://placehold.co/600x360?text=싯포스트+배터리+장착)
 
 ---
 
@@ -17,7 +17,7 @@
 내용을 여기에 작성해 주세요.
 (열쇠 잠금 해제 → 싯클램프 레버 → 배터리 포스트 위로 당겨 분리)
 
-![싯포스트 배터리 분리](https://placehold.co/600x360?text=%EC%8B%AF%ED%8F%AC%EC%8A%A4%ED%8A%B8+%EB%B0%B0%ED%84%B0%EB%A6%AC+%EB%B6%84%EB%A6%AC)
+![싯포스트 배터리 분리](https://placehold.co/600x360?text=싯포스트+배터리+분리)
 
 ---
 

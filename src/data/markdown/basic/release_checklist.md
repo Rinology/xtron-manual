@@ -28,7 +28,7 @@
 
 <span style="color:red">####**⚠️ PAS 전용 방식 출고 시 스로틀 제거 방법**</span>
 
-![기존 안장 고정 볼트를 풀어 분리하는 과정 사진](https://placehold.co/600x360?text=%EA%B8%B0%EC%A1%B4+%EC%95%88%EC%9E%A5+%EA%B3%A0%EC%A0%95+%EB%B3%BC%ED%8A%B8%EB%A5%BC+%ED%92%80%EC%96%B4+%EB%B6%84%EB%A6%AC%ED%95%98%EB%8A%94+%EA%B3%BC%EC%A0%95+%EC%82%AC%EC%A7%84)
+![기존 안장 고정 볼트를 풀어 분리하는 과정 사진](https://placehold.co/600x360?text=기존+안장+고정+볼트를+풀어+분리하는+과정+사진)
 
 ---
 

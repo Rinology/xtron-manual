@@ -5,8 +5,8 @@
 
 **❶ 페달 보조(PAS) 주행**
 페달을 밟기 시작하면 계기판에 설정된 단계(1~5단)만큼 모터가 힘을 보태줍니다.
-![페달을 굴리며 PAS 모드로 주행하는 모습 사진](https://placehold.co/600x360?text=%ED%8E%98%EB%8B%AC%EC%9D%84+%EA%B5%B4%EB%A6%AC%EB%A9%B0+PAS+%EB%AA%A8%EB%93%9C%EB%A1%9C+%EC%A3%BC%ED%96%89%ED%95%98%EB%8A%94+%EB%AA%A8%EC%8A%B5+%EC%82%AC%EC%A7%84)
+![페달을 굴리며 PAS 모드로 주행하는 모습 사진](https://placehold.co/600x360?text=페달을+굴리며+PAS+모드로+주행하는+모습+사진)
 
 **❷ 스로틀(가속 레버) 주행**
 페달을 밟지 않고 핸들의 스로틀 레버를 누르거나 당기면 모터 힘만으로 나아갑니다.
-![핸들바의 스로틀 레버를 엄지손가락으로 천천히 누르는 사진](https://placehold.co/600x360?text=%ED%95%B8%EB%93%A4%EB%B0%94%EC%9D%98+%EC%8A%A4%EB%A1%9C%ED%8B%80+%EB%A0%88%EB%B2%84%EB%A5%BC+%EC%97%84%EC%A7%80%EC%86%90%EA%B0%80%EB%9D%BD%EC%9C%BC%EB%A1%9C+%EC%B2%9C%EC%B2%9C%ED%9E%88+%EB%88%84%EB%A5%B4%EB%8A%94+%EC%82%AC%EC%A7%84)
+![핸들바의 스로틀 레버를 엄지손가락으로 천천히 누르는 사진](https://placehold.co/600x360?text=핸들바의+스로틀+레버를+엄지손가락으로+천천히+누르는+사진)

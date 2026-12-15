@@ -9,7 +9,7 @@
 * **QR 레버:** 레버를 바깥쪽으로 젖혀 줍니다.
 * **볼트:** 4mm 또는 5mm 육각 렌치를 반시계 방향으로 돌려 풉니다.
 
-![시트 클램프(QR 및 볼트) 푸는 모습](https://placehold.co/600x360?text=%EC%8B%9C%ED%8A%B8+%ED%81%B4%EB%9E%A8%ED%94%84(QR+%EB%B0%8F+%EB%B3%BC%ED%8A%B8)+%ED%91%B8%EB%8A%94+%EB%AA%A8%EC%8A%B5)
+![시트 클램프(QR 및 볼트) 푸는 모습](https://placehold.co/600x360?text=시트+클램프QR+및+볼트+푸는+모습)+%ED%91%B8%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 **STEP 2. 높이 조절하기**
 알맞은 적정 높이에 맞춰 안장봉을 위아래로 움직입니다.
@@ -18,12 +18,12 @@
 > **STEP 3. 안전 한계선(Minimum Insert) 확인**
 > 안장봉 표면에 표시된 **안전 한계선(Limit Line)**이 프레임 밖으로 노출되지 않도록 주의하세요. (파손 및 부상 위험)
 > 
-> ![안장봉 안전 한계선(Limit Line) 확인](https://placehold.co/600x360?text=%EC%95%88%EC%9E%A5%EB%B4%89+%EC%95%88%EC%A0%84+%ED%95%9C%EA%B3%84%EC%84%A0(Limit+Line)+%ED%99%95%EC%9D%B8)
+> ![안장봉 안전 한계선(Limit Line) 확인](https://placehold.co/600x360?text=안장봉+안전+한계선Limit+Line+확인)+%ED%99%95%EC%9D%B8)
 
 **STEP 4. 안장 코 정렬하기**
 안장 끝부분(코)이 자전거 프레임(탑튜브)및 앞바퀴와 일직선이 되도록 맞춥니다.
 
-![안장 코와 프레임 일직선 정렬 모습](https://placehold.co/600x360?text=%EC%95%88%EC%9E%A5+%EC%BD%94%EC%99%80+%ED%94%84%EB%A0%88%EC%9E%84+%EC%9D%BC%EC%A7%81%EC%84%A0+%EC%A0%95%EB%A0%AC+%EB%AA%A8%EC%8A%B5)
+![안장 코와 프레임 일직선 정렬 모습](https://placehold.co/600x360?text=안장+코와+프레임+일직선+정렬+모습)
 
 **STEP 5. 시트 클램프 고정하기**
 정렬 후 풀었던 레버를 다시 꽉 닫거나 볼트를 단단히 조여줍니다.
