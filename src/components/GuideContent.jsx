@@ -9,6 +9,7 @@ import mermaid from 'mermaid';
 import { sanitizeUrl } from '../utils/security';
 import { Info, Lightbulb, AlertTriangle, ShieldAlert, BookOpen, FileDown, Camera } from 'lucide-react';
 import VideoPlayer from './VideoPlayer';
+import LcdInteractiveGuide from './LcdInteractiveGuide';
 
 mermaid.initialize({
   startOnLoad: false,
@@ -333,9 +334,10 @@ function GuideContent({ activePage, setActivePage }) {
     : null;
 
   const markdownContent = matchedModuleKey ? (markdownModules[matchedModuleKey] || '') : '';
+  const isInteractiveLcd = guide?.id === 'lcd-interactive-test';
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
-    : Boolean(guide && !guide.customComponent && !guide.jsonData);
+    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd);
 
   const renderedMarkdown = useMemo(() => {
     if (!markdownContent) return null;
@@ -459,6 +461,16 @@ function GuideContent({ activePage, setActivePage }) {
       ) : <div style={{ flex: 1 }}></div>}
     </div>
   );
+
+  if (isInteractiveLcd) {
+    return (
+      <div style={{ paddingBottom: '4rem', paddingTop: '1rem' }}>
+        {topActionsElement}
+        <LcdInteractiveGuide setActivePage={setActivePage} />
+        {navigationButtonsElement}
+      </div>
+    );
+  }
 
   // Legacy rendering for non-migrated components
   if (CustomComponent && !guide.markdownFile) {
