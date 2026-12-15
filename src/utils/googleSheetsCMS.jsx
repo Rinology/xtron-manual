@@ -231,10 +231,21 @@ export async function fetchWizardFromGoogleSheet(csvUrl) {
             if (!cleanNodeId) return; // NodeID가 없으면 무시
 
             const rawImg = ImageURL ? ImageURL.trim() : '';
-            const cdnBase = (import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr').replace(/\/$/, '');
-            const resolvedImg = rawImg
-              ? (/^https?:\/\//i.test(rawImg) ? rawImg : `${cdnBase}/${rawImg.replace(/^\/+/, '')}`)
-              : '';
+            const cdnBase = (import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr').replace(/\/+$/, '');
+            let resolvedImg = '';
+            if (rawImg) {
+              if (/^https?:\/\//i.test(rawImg)) {
+                resolvedImg = rawImg;
+              } else {
+                let cleanImgPath = rawImg.replace(/^\/+/, '');
+                if (cleanImgPath.startsWith('project/xtron-guide/')) {
+                  cleanImgPath = cleanImgPath.replace(/^project\/xtron-guide\//, 'xtron-guide/');
+                } else if (cleanImgPath.startsWith('project/')) {
+                  cleanImgPath = cleanImgPath.replace(/^project\//, 'xtron-guide/');
+                }
+                resolvedImg = `${cdnBase}/${cleanImgPath}`;
+              }
+            }
 
             // Node 초기화
             if (!wizardFlow[cleanNodeId]) {
