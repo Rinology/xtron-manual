@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
 import { sanitizeUrl } from '../utils/security';
-import { Info, Lightbulb, AlertTriangle, ShieldAlert, BookOpen, FileDown } from 'lucide-react';
+import { Info, Lightbulb, AlertTriangle, ShieldAlert, BookOpen, FileDown, Camera } from 'lucide-react';
 import VideoPlayer from './VideoPlayer';
 
 mermaid.initialize({
@@ -252,6 +252,50 @@ const MarkdownComponents = {
           src={fullSrc}
           title={alt || undefined}
         />
+      );
+    }
+
+    if (fullSrc.includes('placehold.co')) {
+      return (
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '600px',
+            minHeight: '210px',
+            margin: '1.25rem auto',
+            padding: '1.5rem 1.25rem',
+            borderRadius: '12px',
+            border: '1.5px dashed #cbd5e1',
+            background: '#f8fafc',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.6rem',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '999px',
+              background: 'var(--ci-primary-light)',
+              color: 'var(--ci-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Camera size={22} />
+          </div>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ci-primary)' }}>
+            이미지 준비 중
+          </div>
+          <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.45, maxWidth: '460px' }}>
+            {alt || '안내 이미지'}
+          </div>
+        </div>
       );
     }
 

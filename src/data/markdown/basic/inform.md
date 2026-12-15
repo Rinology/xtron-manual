@@ -10,12 +10,12 @@
 **❶ 흔들림 및 정렬 확인**
 안장과 핸들을 손으로 잡고 흔들어 움직이거나 바퀴 방향이 틀어지지 않는지 확인합니다. *(폴딩 모델은 핸들포스트 잠금 레버 체결 확인)*
 
-![안장과 핸들을 손으로 흔들어 고정력을 확인하는 모습](https://placehold.co/600x350?text=1-1.+Check+Saddle+%26+Handlebar+Tightness)
+![안장과 핸들을 손으로 흔들어 고정력을 확인하는 모습](https://placehold.co/600x360?text=%EC%95%88%EC%9E%A5%EA%B3%BC+%ED%95%B8%EB%93%A4%EC%9D%84+%EC%86%90%EC%9C%BC%EB%A1%9C+%ED%9D%94%EB%93%A4%EC%96%B4+%EA%B3%A0%EC%A0%95%EB%A0%A5%EC%9D%84+%ED%99%95%EC%9D%B8%ED%95%98%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 **❷ 최소 삽입 한계선(Limit Line) 확인**
 안장봉과 핸들 기둥의 **안전 한계선**이 프레임 밖으로 보이지 않게 깊이 넣고 레버를 잠급니다.
 
-![안장봉·핸들 기둥의 한계선(Limit Line)이 프레임 안으로 들어간 정상 위치](https://placehold.co/600x350?text=1-2.+Insert+Below+Limit+Line)
+![안장봉·핸들 기둥의 한계선(Limit Line)이 프레임 안으로 들어간 정상 위치](https://placehold.co/600x360?text=%EC%95%88%EC%9E%A5%EB%B4%89%C2%B7%ED%95%B8%EB%93%A4+%EA%B8%B0%EB%91%A5%EC%9D%98+%ED%95%9C%EA%B3%84%EC%84%A0(Limit+Line)%EC%9D%B4+%ED%94%84%EB%A0%88%EC%9E%84+%EC%95%88%EC%9C%BC%EB%A1%9C+%EB%93%A4%EC%96%B4%EA%B0%84+%EC%A0%95%EC%83%81+%EC%9C%84%EC%B9%98)
 
 > [!TIP]
 > **QR 레버 강도:** 닫았을 때 손바닥에 자국이 살짝 남을 정도로 단단히 잠겨야 안전합니다.
@@ -26,7 +26,7 @@
 
 페달, 크랭크암, 스템, 프레임 폴딩 레버, 바퀴 고정 볼트를 손으로 흔들어 **유격(덜그럭거림)**이 없는지 확인합니다.
 
-![주요 결합 부위(페달·폴딩레버·바퀴 볼트) 유격 점검 위치 표시](https://placehold.co/600x350?text=2.+Check+Bolts+%26+Folding+Lever+Play)
+![주요 결합 부위(페달·폴딩레버·바퀴 볼트) 유격 점검 위치 표시](https://placehold.co/600x360?text=%EC%A3%BC%EC%9A%94+%EA%B2%B0%ED%95%A9+%EB%B6%80%EC%9C%84(%ED%8E%98%EB%8B%AC%C2%B7%ED%8F%B4%EB%94%A9%EB%A0%88%EB%B2%84%C2%B7%EB%B0%94%ED%80%B4+%EB%B3%BC%ED%8A%B8)+%EC%9C%A0%EA%B2%A9+%EC%A0%90%EA%B2%80+%EC%9C%84%EC%B9%98+%ED%91%9C%EC%8B%9C)
 
 ---
 
@@ -37,12 +37,12 @@
 - **일반 타이어:** 앞 **35~40 PSI** / 뒤 **40~45 PSI**
 - **광폭(패트) 타이어:** 앞 **25~30 PSI** / 뒤 **30~35 PSI**
 
-![타이어 공기압 점검 및 앞·뒤 권장 수치 표시](https://placehold.co/600x350?text=3-1.+Check+Tire+Pressure+Front+%26+Rear)
+![타이어 공기압 점검 및 앞·뒤 권장 수치 표시](https://placehold.co/600x360?text=%ED%83%80%EC%9D%B4%EC%96%B4+%EA%B3%B5%EA%B8%B0%EC%95%95+%EC%A0%90%EA%B2%80+%EB%B0%8F+%EC%95%9E%C2%B7%EB%92%A4+%EA%B6%8C%EC%9E%A5+%EC%88%98%EC%B9%98+%ED%91%9C%EC%8B%9C)
 
 **❷ 휠(바퀴살 · 통휠) 파손 확인**
 스포크(바퀴살) 끊어짐이나 마그네슘 일체형 휠의 균열(Crack) 여부를 확인합니다.
 
-![스포크 끊어짐 및 일체형 휠 균열 점검 위치](https://placehold.co/600x350?text=3-2.+Inspect+Spokes+%26+Wheel+Cracks)
+![스포크 끊어짐 및 일체형 휠 균열 점검 위치](https://placehold.co/600x360?text=%EC%8A%A4%ED%8F%AC%ED%81%AC+%EB%81%8A%EC%96%B4%EC%A7%90+%EB%B0%8F+%EC%9D%BC%EC%B2%B4%ED%98%95+%ED%9C%A0+%EA%B7%A0%EC%97%B4+%EC%A0%90%EA%B2%80+%EC%9C%84%EC%B9%98)
 
 ---
 
@@ -51,12 +51,12 @@
 **❶ 브레이크 레버 작동 확인**
 출발 전 브레이크 레버를 2~3회 꽉 잡아 압력이 팽팽한지, 바퀴가 확실히 멈추는지 확인합니다.
 
-![브레이크 레버를 2~3회 당겨 제동력을 테스트하는 모습](https://placehold.co/600x350?text=4-1.+Squeeze+Brake+Lever+2-3+Times)
+![브레이크 레버를 2~3회 당겨 제동력을 테스트하는 모습](https://placehold.co/600x360?text=%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC+%EB%A0%88%EB%B2%84%EB%A5%BC+2~3%ED%9A%8C+%EB%8B%B9%EA%B2%A8+%EC%A0%9C%EB%8F%99%EB%A0%A5%EC%9D%84+%ED%85%8C%EC%8A%A4%ED%8A%B8%ED%95%98%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 **❷ 패드 · 로터 마모 확인**
 브레이크 패드 잔여 두께와 디스크 로터의 마모·오염 상태를 육안으로 확인합니다.
 
-![브레이크 패드 잔여 두께와 디스크 로터 상태 확인](https://placehold.co/600x350?text=4-2.+Inspect+Brake+Pad+%26+Rotor+Wear)
+![브레이크 패드 잔여 두께와 디스크 로터 상태 확인](https://placehold.co/600x360?text=%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC+%ED%8C%A8%EB%93%9C+%EC%9E%94%EC%97%AC+%EB%91%90%EA%BB%98%EC%99%80+%EB%94%94%EC%8A%A4%ED%81%AC+%EB%A1%9C%ED%84%B0+%EC%83%81%ED%83%9C+%ED%99%95%EC%9D%B8)
 
 ---
 
@@ -65,12 +65,12 @@
 **❶ 배터리 잠금 확인 (필수)**
 배터리 키박스 잠금 상태와 전원 스위치를 확인합니다. *(잠금 해제 상태로 주행 시 이탈 위험)*
 
-![배터리 키박스 잠금 및 전원 스위치 ON 확인](https://placehold.co/600x350?text=5-1.+Check+Battery+Lock+%26+Switch)
+![배터리 키박스 잠금 및 전원 스위치 ON 확인](https://placehold.co/600x360?text=%EB%B0%B0%ED%84%B0%EB%A6%AC+%ED%82%A4%EB%B0%95%EC%8A%A4+%EC%9E%A0%EA%B8%88+%EB%B0%8F+%EC%A0%84%EC%9B%90+%EC%8A%A4%EC%9C%84%EC%B9%98+ON+%ED%99%95%EC%9D%B8)
 
 **❷ 배선 간섭 확인**
 전선 케이블이 심하게 꺾이거나 바퀴·체인에 닿지 않는지 확인합니다.
 
-![전선 케이블 꺾임 및 바퀴·체인 간섭 여부 확인](https://placehold.co/600x350?text=5-2.+Check+Cable+Routing+%26+Clearance)
+![전선 케이블 꺾임 및 바퀴·체인 간섭 여부 확인](https://placehold.co/600x360?text=%EC%A0%84%EC%84%A0+%EC%BC%80%EC%9D%B4%EB%B8%94+%EA%BA%BE%EC%9E%84+%EB%B0%8F+%EB%B0%94%ED%80%B4%C2%B7%EC%B2%B4%EC%9D%B8+%EA%B0%84%EC%84%AD+%EC%97%AC%EB%B6%80+%ED%99%95%EC%9D%B8)
 
 ---
 

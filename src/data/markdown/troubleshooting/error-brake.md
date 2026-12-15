@@ -11,17 +11,17 @@
 **❶ 고정 볼트 반 바퀴 풀기**
 정차 상태에서 브레이크 캘리퍼 고정 육각 볼트 2개를 반 바퀴만 풀어 캘리퍼가 살짝 움직이게 둡니다.
 
-![캘리퍼 고정 육각 볼트 2개를 반 바퀴 푸는 모습](https://placehold.co/600x350?text=1-1.+Loosen+2+Caliper+Bolts+Half+Turn)
+![캘리퍼 고정 육각 볼트 2개를 반 바퀴 푸는 모습](https://placehold.co/600x360?text=%EC%BA%98%EB%A6%AC%ED%8D%BC+%EA%B3%A0%EC%A0%95+%EC%9C%A1%EA%B0%81+%EB%B3%BC%ED%8A%B8+2%EA%B0%9C%EB%A5%BC+%EB%B0%98+%EB%B0%94%ED%80%B4+%ED%91%B8%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 **❷ 브레이크 레버 꽉 잡기 (자동 중앙 정렬)**
 브레이크 레버를 꽉 잡으면 패드가 로터를 물면서 자동으로 중심이 맞습니다.
 
-![브레이크 레버를 꽉 잡아 캘리퍼 중앙을 맞추는 모습](https://placehold.co/600x350?text=1-2.+Hold+Brake+Lever+Tightly+to+Center)
+![브레이크 레버를 꽉 잡아 캘리퍼 중앙을 맞추는 모습](https://placehold.co/600x360?text=%EB%B8%8C%EB%A0%88%EC%9D%B4%ED%81%AC+%EB%A0%88%EB%B2%84%EB%A5%BC+%EA%BD%89+%EC%9E%A1%EC%95%84+%EC%BA%98%EB%A6%AC%ED%8D%BC+%EC%A4%91%EC%95%99%EC%9D%84+%EB%A7%9E%EC%B6%94%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 **❸ 레버를 잡은 채 볼트 재고정**
 레버를 꽉 잡은 상태를 유지하면서 풀었던 볼트 2개를 다시 단단히 조입니다.
 
-![레버를 잡은 상태에서 볼트 2개를 다시 조이는 모습](https://placehold.co/600x350?text=1-3.+Tighten+2+Bolts+While+Holding+Lever)
+![레버를 잡은 상태에서 볼트 2개를 다시 조이는 모습](https://placehold.co/600x360?text=%EB%A0%88%EB%B2%84%EB%A5%BC+%EC%9E%A1%EC%9D%80+%EC%83%81%ED%83%9C%EC%97%90%EC%84%9C+%EB%B3%BC%ED%8A%B8+2%EA%B0%9C%EB%A5%BC+%EB%8B%A4%EC%8B%9C+%EC%A1%B0%EC%9D%B4%EB%8A%94+%EB%AA%A8%EC%8A%B5)
 
 ---
 
@@ -40,7 +40,7 @@
 **❸ `'우웅~'` 밀리는 소리 (신품 길들이기)**
 평지 공터에서 시속 15km 주행 중 완전히 멈추지 않을 정도로 지그시 감속하는 **베딩 작업**을 10~20회 반복합니다.
 
-![평지에서 시속 15km 주행 중 부드럽게 감속을 반복하는 베딩 일러스트](https://placehold.co/600x350?text=2-3.+Brake+Bedding+15km/h+Slow+Down+10-20x)
+![평지에서 시속 15km 주행 중 부드럽게 감속을 반복하는 베딩 일러스트](https://placehold.co/600x360?text=%ED%8F%89%EC%A7%80%EC%97%90%EC%84%9C+%EC%8B%9C%EC%86%8D+15km+%EC%A3%BC%ED%96%89+%EC%A4%91+%EB%B6%80%EB%93%9C%EB%9F%BD%EA%B2%8C+%EA%B0%90%EC%86%8D%EC%9D%84+%EB%B0%98%EB%B3%B5%ED%95%98%EB%8A%94+%EB%B2%A0%EB%94%A9+%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8)
 
 ---
 

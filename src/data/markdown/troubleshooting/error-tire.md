@@ -9,7 +9,7 @@
 집에서 가장 직관적으로 알아보는 방법입니다. 앞/뒤 타이어 가운데를 엄지손가락으로 힘껏 눌렀을 때, **쑥 들어가거나 물렁물렁하다면 당장 바람을 넣어야 하는 상태**입니다.
 적정 공기압이면 성인 남성이 힘 있게 눌러도 거의 살갗만 들어갈 정도로 돌덩이처럼 탄탄해야 합니다.
 
-![타이어 압력 엄지 테스트](https://placehold.co/600x400?text=Thumb+Press+Tire+Pressure+Check)
+![타이어 압력 엄지 테스트](https://placehold.co/600x360?text=%ED%83%80%EC%9D%B4%EC%96%B4+%EC%95%95%EB%A0%A5+%EC%97%84%EC%A7%80+%ED%85%8C%EC%8A%A4%ED%8A%B8)
 
 ---
 
@@ -20,4 +20,4 @@
 
 압력 게이지가 달린 바닥형 펌프(슈레더 밸브 겸용)나 자동 전동 펌프를 꽂아 기압을 채워 넣어 줍니다.
 
-![타이어 측면 PSI 제원](https://placehold.co/600x400?text=Check+Tire+Sidewall+PSI)
+![타이어 측면 PSI 제원](https://placehold.co/600x360?text=%ED%83%80%EC%9D%B4%EC%96%B4+%EC%B8%A1%EB%A9%B4+PSI+%EC%A0%9C%EC%9B%90)

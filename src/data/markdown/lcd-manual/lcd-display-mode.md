@@ -7,21 +7,21 @@
 #### 1. 주행거리 (DST)
 전원을 켠 직후 보여지는 기본 화면입니다. 전원을 켠 시점부터 이동한 **단일 주행 거리**를 표시합니다.
 
-![계기판 DST 화면](https://placehold.co/600x300?text=TRIP+Display)
+![계기판 DST 화면](https://placehold.co/600x360?text=%EA%B3%84%EA%B8%B0%ED%8C%90+DST+%ED%99%94%EB%A9%B4)
 
 ---
 
 #### 2. 총 누적거리 (ODO)
 자전거 출고 시점부터 지금까지 달린 **총 누적 마일리지**를 의미합니다. 이 수치는 지워지거나 초기화되지 않습니다.
 
-![계기판 ODO 화면](https://placehold.co/600x300?text=ODO+Display)
+![계기판 ODO 화면](https://placehold.co/600x360?text=%EA%B3%84%EA%B8%B0%ED%8C%90+ODO+%ED%99%94%EB%A9%B4)
 
 ---
 
 #### 3. 총 누적 주행시간 (TTM)
 자전거 출고 시점부터 지금까지 달린 **누적 주행 시간**을 의미합니다.
 
-![계기판 TTM 화면](https://placehold.co/600x300?text=VOL+(Voltage)+Display)
+![계기판 TTM 화면](https://placehold.co/600x360?text=%EA%B3%84%EA%B8%B0%ED%8C%90+TTM+%ED%99%94%EB%A9%B4)+Display)
 
 ---
 
@@ -30,6 +30,6 @@
 - 36V 기준(완충 시 대략 42V 전후, 방전 임박 시 32V 근접)
 - 48V 기준(완충 시 대략 54.6V 전후, 방전 임박 시 41V 근접)
 
-![계기판 VOL 화면](https://placehold.co/600x300?text=VOL+(Voltage)+Display)
+![계기판 VOL 화면](https://placehold.co/600x360?text=%EA%B3%84%EA%B8%B0%ED%8C%90+VOL+%ED%99%94%EB%A9%B4)+Display)
 
 

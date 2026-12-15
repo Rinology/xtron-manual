@@ -17,7 +17,7 @@
 <br>5. **발 앞꿈치 확인(주행 시)**
    실제 주행 시에는 발 앞꿈치(볼록 나온 뼈 부위)를 페달에 올리며, 페달을 밟았을 때 무릎이 약 15~20도 정도 살짝 굽혀지는 각도가 완벽합니다.
 
-![올바른 발 위치 및 무릎 각도 확인](https://placehold.co/600x400?text=Foot+Position+%26+Knee+Angle)
+![올바른 발 위치 및 무릎 각도 확인](https://placehold.co/600x360?text=%EC%98%AC%EB%B0%94%EB%A5%B8+%EB%B0%9C+%EC%9C%84%EC%B9%98+%EB%B0%8F+%EB%AC%B4%EB%A6%8E+%EA%B0%81%EB%8F%84+%ED%99%95%EC%9D%B8)
 
 ```mermaid
 graph LR

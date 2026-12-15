@@ -33,9 +33,9 @@
 > PAS센서, 침수, 체인장력 문제는 고객센터로 문의해 주세요.
 > <div class="md-cta-container">
 >   <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
->     💬 카카오톡 상담
+>     � 카카오톡 상담
 >   </a>
 >   <a href="/#throttle" class="md-btn">
->     🔧 스로틀 교체 바로가기
+>     � 스로틀 교체 바로가기
 >   </a>
 > </div>

@@ -8,7 +8,7 @@
 > [!NOTE]
 > **4핀 커넥터 식별 방법**
 > 배터리와 프레임이 연결되는 커넥터 내부의 **금속 핀(단자)이 4개** 있으면 이 가이드에 해당합니다.
-> ![4핀 커넥터 식별](https://placehold.co/600x300?text=4핀+커넥터+식별+사진)
+> ![4핀 커넥터 식별](https://placehold.co/600x360?text=4%ED%95%80+%EC%BB%A4%EB%84%A5%ED%84%B0+%EC%8B%9D%EB%B3%84)
 
 ---
 
@@ -16,7 +16,7 @@
 내용을 여기에 작성해 주세요.
 (크래들 삽입 방향, 4핀 커넥터 연결, 잠금 순서 등을 설명하세요.)
 
-![KTX 4핀 배터리 장착](https://placehold.co/600x400?text=KTX+4핀+배터리+장착+사진)
+![KTX 4핀 배터리 장착](https://placehold.co/600x360?text=KTX+4%ED%95%80+%EB%B0%B0%ED%84%B0%EB%A6%AC+%EC%9E%A5%EC%B0%A9)
 
 ---
 
@@ -24,7 +24,7 @@
 내용을 여기에 작성해 주세요.
 (잠금 버튼 누르기 → 4핀 커넥터 분리 → 배터리 슬라이드 분리 순서)
 
-![KTX 4핀 배터리 분리](https://placehold.co/600x400?text=KTX+4핀+배터리+분리+사진)
+![KTX 4핀 배터리 분리](https://placehold.co/600x360?text=KTX+4%ED%95%80+%EB%B0%B0%ED%84%B0%EB%A6%AC+%EB%B6%84%EB%A6%AC)
 
 ---
 

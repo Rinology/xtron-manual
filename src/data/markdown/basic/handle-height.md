@@ -6,7 +6,7 @@
 #### 1. QR 레버 열기
 핸들포스트(기둥) 위쪽에 있는 퀵 릴리즈(QR) 레버를 바깥쪽으로 완전히 젖혀서 열어줍니다.
 
-![QR레버 열어주는 이미지](https://placehold.co/600x400?text=Open+QR+Lever)
+![QR레버 열어주는 이미지](https://placehold.co/600x360?text=QR%EB%A0%88%EB%B2%84+%EC%97%B4%EC%96%B4%EC%A3%BC%EB%8A%94+%EC%9D%B4%EB%AF%B8%EC%A7%80)
 
 ---
 
@@ -14,14 +14,14 @@
 - 핸들을 잡고 위아래로 움직여 본인에게 편안한 높이로 맞춥니다.
 - 핸들바가 틀어지지 않고 앞바퀴와 완벽한 일직선(+모양)이 되도록 방향을 반듯하게 정렬합니다.
 
-![높이와 일직선으로 맞추는 이미지](https://placehold.co/600x400?text=Adjust+Height+and+Alignment)
+![높이와 일직선으로 맞추는 이미지](https://placehold.co/600x360?text=%EB%86%92%EC%9D%B4%EC%99%80+%EC%9D%BC%EC%A7%81%EC%84%A0%EC%9C%BC%EB%A1%9C+%EB%A7%9E%EC%B6%94%EB%8A%94+%EC%9D%B4%EB%AF%B8%EC%A7%80)
 
 ---
 
 #### 3. QR 레버 단단히 닫기
 정렬이 끝났다면 열어두었던 레버를 다시 꾹 눌러서 닫아줍니다.
 
-![QR레버 닫아주는 이미지](https://placehold.co/600x400?text=Close+QR+Lever)
+![QR레버 닫아주는 이미지](https://placehold.co/600x360?text=QR%EB%A0%88%EB%B2%84+%EB%8B%AB%EC%95%84%EC%A3%BC%EB%8A%94+%EC%9D%B4%EB%AF%B8%EC%A7%80)
 
 ---
 
@@ -37,4 +37,4 @@
 이 선이 바깥으로 노출되면 주행 중 기둥이 꺾이거나 부러져 큰 사고로 이어질 수 있으므로 **절대 한계선 이상으로 핸들을 올리지 마세요.**
 > - **케이블 길이 확인**: 핸들을 한 번에 너무 높이면 브레이크 선이나 디스플레이, 스로틀(가속기) 등 전기 배선들이 지나치게 팽팽해질 수 있습니다.
 핸들을 조절한 후 좌우로 끝까지 돌려보면서 케이블이 당겨지거나 꺾이는 곳은 없는지 **여유 길이를 반드시 확인**해 주세요.
->![한계선 삽입위치 표시](https://placehold.co/100x50?text=limited+line+view)
+>![한계선 삽입위치 표시](https://placehold.co/600x360?text=%ED%95%9C%EA%B3%84%EC%84%A0+%EC%82%BD%EC%9E%85%EC%9C%84%EC%B9%98+%ED%91%9C%EC%8B%9C)

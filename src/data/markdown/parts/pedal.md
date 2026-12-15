@@ -41,7 +41,7 @@
 *(불완전한 체결은 주행 중 페달이 탈락하여 사고를 유발할 수 있습니다)*
 
 > [!TIP]
-> **💡 공통 조임 팁:** 양쪽 페달 모두 렌치를 쥔 상태에서 **자전거 앞바퀴(전륜) 방향** 으로 돌리면 꽉 조여집니다.
+> **� 공통 조임 팁:** 양쪽 페달 모두 렌치를 쥔 상태에서 **자전거 앞바퀴(전륜) 방향** 으로 돌리면 꽉 조여집니다.
 
 ![우측 렌치 고정](project/xtron-guide/parts/Pedal/pedal_install_5_v2.webp)
 ![좌측 렌치 고정](project/xtron-guide/parts/Pedal/pedal_install_6_v2.webp)
