@@ -184,6 +184,11 @@ const MarkdownComponents = {
     }
     return <code className={className} style={inline ? { background: 'rgba(0,0,0,0.05)', padding: '0.2rem 0.4rem', borderRadius: '4px', color: '#d1242f', fontFamily: 'monospace' } : {}} {...props}>{children}</code>;
   },
+  table: ({node, children, ...props}) => (
+    <div className="markdown-table-wrapper">
+      <table {...props}>{children}</table>
+    </div>
+  ),
   a: ({node, href, children, ...props}) => {
     if (href && href.endsWith('.pdf')) {
       const r2Url = import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr';

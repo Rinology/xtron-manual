@@ -208,7 +208,7 @@ export async function fetchWizardFromGoogleSheet(csvUrl) {
 
           data.forEach(row => {
             const { 
-              RowID, NodeID, Question, OptionLabel, NextNodeID, ResultItemID, Keywords, Status 
+              RowID, NodeID, Question, OptionLabel, NextNodeID, ResultItemID, Keywords, Status, ImageURL 
             } = row;
 
             // ID나 라벨이 없는 완전히 비정상적인 빈 행은 무시
@@ -230,14 +230,26 @@ export async function fetchWizardFromGoogleSheet(csvUrl) {
             const cleanNodeId = NodeID ? NodeID.trim() : '';
             if (!cleanNodeId) return; // NodeID가 없으면 무시
 
+            const rawImg = ImageURL ? ImageURL.trim() : '';
+            const cdnBase = (import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr').replace(/\/$/, '');
+            const resolvedImg = rawImg
+              ? (/^https?:\/\//i.test(rawImg) ? rawImg : `${cdnBase}/${rawImg.replace(/^\/+/, '')}`)
+              : '';
+
             // Node 초기화
             if (!wizardFlow[cleanNodeId]) {
               wizardFlow[cleanNodeId] = {
                 question: Question ? Question.trim() : '',
+                imageUrl: resolvedImg,
                 options: []
               };
-            } else if (!wizardFlow[cleanNodeId].question && Question) {
-              wizardFlow[cleanNodeId].question = Question.trim();
+            } else {
+              if (!wizardFlow[cleanNodeId].question && Question) {
+                wizardFlow[cleanNodeId].question = Question.trim();
+              }
+              if (!wizardFlow[cleanNodeId].imageUrl && resolvedImg) {
+                wizardFlow[cleanNodeId].imageUrl = resolvedImg;
+              }
             }
 
             // Option 추가
@@ -247,6 +259,7 @@ export async function fetchWizardFromGoogleSheet(csvUrl) {
             };
             if (NextNodeID && NextNodeID.trim()) option.next = NextNodeID.trim();
             if (ResultItemID && ResultItemID.trim()) option.result = ResultItemID.trim();
+            if (resolvedImg) option.imageUrl = resolvedImg;
 
             wizardFlow[cleanNodeId].options.push(option);
           });

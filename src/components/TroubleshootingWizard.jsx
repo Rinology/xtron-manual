@@ -434,9 +434,40 @@ function TroubleshootingWizard({ setActivePage }) {
                   style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
                 >
                   {currentNode !== 'start' && !isResultNode && (
-                    <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: '1.35rem', lineHeight: 1.4 }}>
+                    <h3 style={{ fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: currentData.imageUrl ? '0.9rem' : '1.35rem', lineHeight: 1.4 }}>
                       {currentData.question}
                     </h3>
+                  )}
+
+                  {/* 질문 참고 이미지 (자가진단봇 I열 ImageURL) */}
+                  {currentNode !== 'start' && !isResultNode && currentData.imageUrl && (
+                    <div
+                      style={{
+                        marginBottom: '1.25rem',
+                        background: '#ffffff',
+                        border: '1px solid var(--surface-border)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: '0.6rem',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <img
+                        src={currentData.imageUrl}
+                        alt={currentData.question || '진단 참고 이미지'}
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: '260px',
+                          objectFit: 'contain',
+                          borderRadius: '8px',
+                          display: 'block',
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.parentElement.style.display = 'none';
+                        }}
+                      />
+                    </div>
                   )}
 
                   {/* 최종 진단 결과 노드 */}
@@ -697,7 +728,26 @@ function TroubleshootingWizard({ setActivePage }) {
                             e.currentTarget.style.background = 'var(--bg-color)';
                           }}
                         >
-                          <span style={{ fontWeight: 500 }}>{option.label}</span>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontWeight: 500 }}>
+                            {option.imageUrl && option.imageUrl !== currentData.imageUrl && (
+                              <img
+                                src={option.imageUrl}
+                                alt={option.label}
+                                style={{
+                                  width: '48px',
+                                  height: '48px',
+                                  objectFit: 'cover',
+                                  borderRadius: '8px',
+                                  border: '1px solid var(--surface-border)',
+                                  flexShrink: 0,
+                                }}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                            )}
+                            <span>{option.label}</span>
+                          </span>
                           <ChevronRight size={18} style={{ flexShrink: 0, marginLeft: '0.5rem' }} />
                         </button>
                       )) : (
