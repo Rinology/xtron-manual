@@ -99,8 +99,8 @@ export async function fetchGuidesFromGoogleSheet(csvUrl) {
               ItemID, ItemTitle, IconName, Summary, Keywords, MarkdownFile, YoutubeLink, Pinned, Status
             } = row;
 
-            // ID나 Title이 없는 완전히 비정상적인 쓰레기 행(예: 빈 줄에 FALSE만 있는 행)은 무시
-            if ((!CategoryID || CategoryID.trim() === "") && (!ItemTitle || ItemTitle.trim() === "")) {
+            // CategoryID, CategoryTitle, ItemTitle 중 하나라도 비어 있으면 사이드바 빈 메뉴 방지를 위해 무시
+            if (!CategoryID || CategoryID.trim() === "" || !CategoryTitle || CategoryTitle.trim() === "" || !ItemTitle || ItemTitle.trim() === "") {
               return;
             }
 
