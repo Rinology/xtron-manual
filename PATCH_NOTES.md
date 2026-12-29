@@ -4,6 +4,12 @@
 
 ---
 
+## 📅 [2026-12-29] 마크다운 이미지 URL 뒤 깨진 인코딩 문자열 7곳 수정
+
+- `inform.md`(2곳), `seat-height.md`(2곳), `gear-guide.md`(1곳), `winter-battery.md`(1곳), `uphill-riding.md`(1곳)에서 이미지 문법 닫는 괄호 `)` 뒤에 중복 노출되던 URL 인코딩 꼬리(`%EC%9D%B4+...`)를 일괄 제거했습니다.
+
+---
+
 ## 📅 [2026-12-29] Phase 2. 자가진단 분기 내용 → 카카오톡 CS 상담 연동 및 `ResolutionFooter` 단일화
 
 ### ✨ 신규 유틸 (`src/utils/wizardSummary.js`)
