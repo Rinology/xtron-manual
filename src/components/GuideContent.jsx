@@ -10,6 +10,8 @@ import { sanitizeUrl } from '../utils/security';
 import { Info, Lightbulb, AlertTriangle, ShieldAlert, BookOpen, FileDown, Camera } from 'lucide-react';
 import VideoPlayer from './VideoPlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
+import ResolutionFooter from './ResolutionFooter';
+import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
 mermaid.initialize({
   startOnLoad: false,
@@ -361,7 +363,7 @@ function GuideContent({ activePage, setActivePage }) {
           <button onClick={() => setActivePage(null)} className="btn-error-action btn-error-home">
             홈으로 돌아가기
           </button>
-          <a href="https://pf.kakao.com/_xhxhRZxl" target="_blank" rel="noopener noreferrer" className="btn-error-action btn-error-kakao">
+          <a href={KAKAO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="btn-error-action btn-error-kakao">
             카카오톡 상담하기
           </a>
         </div>
@@ -552,6 +554,8 @@ function GuideContent({ activePage, setActivePage }) {
             )}
           </div>
         ) : null}
+
+        {guide.id !== 'admin' && <ResolutionFooter activePage={activePage} />}
 
         {navigationButtonsElement}
       </div>

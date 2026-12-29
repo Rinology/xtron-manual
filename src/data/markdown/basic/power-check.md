@@ -40,11 +40,3 @@
 > [!NOTE]
 > **모든 단계를 확인하셨나요?**  
 > 그래도 전원이 켜지지 않는다면 고객센터로 문의해 주세요.
-> <div class="md-cta-container">
->   <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
->     � 카카오톡 상담
->   </a>
->   <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
->     � 전국 대리점 위치
->   </a>
-> </div>

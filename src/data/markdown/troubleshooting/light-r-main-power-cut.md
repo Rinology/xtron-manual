@@ -18,12 +18,3 @@
 
 > [!TIP]
 > 전원을 켰을 때 계기판 화면에는 불 아이콘이 정상적으로 뜨는지 함께 확인해 주세요.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

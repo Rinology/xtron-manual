@@ -34,9 +34,3 @@
 
 > [!WARNING]
 > 브레이크 이상이 감지되면 절대 주행하지 말고 즉시 점검받으세요.
-
-<div class="md-cta-container">
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    📍 전국 대리점 위치
-  </a>
-</div>

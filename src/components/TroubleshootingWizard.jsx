@@ -13,10 +13,18 @@ import {
   ExternalLink,
   MessageCircle,
   ListChecks,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { useGuides } from '../context/GuideContext';
-
-const WIZARD_SESSION_KEY = 'xtron_wizard_session_v1';
+import {
+  KAKAO_CHAT_URL,
+  WIZARD_SESSION_KEY,
+  formatWizardSummary,
+  saveLastDiagnosis,
+  clearLastDiagnosis,
+  copyTextToClipboard,
+} from '../utils/wizardSummary';
 
 function readWizardSession() {
   try {
@@ -43,6 +51,10 @@ function TroubleshootingWizard({ setActivePage }) {
   const [isTickerHovered, setIsTickerHovered] = useState(false);
   const [isMobilePathOpen, setIsMobilePathOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 960 : true));
+  const [copyNotice, setCopyNotice] = useState('');
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [isJustCopied, setIsJustCopied] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setIsDesktop(window.innerWidth >= 960);
@@ -79,11 +91,16 @@ function TroubleshootingWizard({ setActivePage }) {
     setDecisionPath([]);
     setSearchQuery('');
     setTickerIndex(0);
+    setCopyNotice('');
+    setCopyFailed(false);
+    setIsJustCopied(false);
+    setIsPreviewOpen(false);
     try {
       sessionStorage.removeItem(WIZARD_SESSION_KEY);
     } catch {
       // 무시
     }
+    clearLastDiagnosis();
   }, []);
 
   const currentData = wizardFlow ? wizardFlow[currentNode] : null;
@@ -170,6 +187,78 @@ function TroubleshootingWizard({ setActivePage }) {
   const resultOnlyOption = rawOptions.find(opt => (!opt.label || opt.label.trim() === '') && !opt.next);
   const isResultNode = currentNode !== 'start' && validButtonOptions.length === 0 && Boolean(resultOnlyOption);
 
+  // 최종 결과 노드의 연결 문서 확인 (실제 가이드 또는 FAQ에 존재하는 ID인지 검증)
+  const resultTargetId = isResultNode && resultOnlyOption?.result ? resultOnlyOption.result.trim() : '';
+  const matchedGuide = resultTargetId && resultTargetId !== '결과생성대기중'
+    ? (allGuideItems || []).find(g => g.id === resultTargetId)
+    : null;
+  const matchedFaq = resultTargetId && resultTargetId !== '결과생성대기중'
+    ? (faqItems || []).find(f => f.id.toLowerCase() === resultTargetId.toLowerCase())
+    : null;
+  const hasValidResultLink = Boolean(matchedGuide || matchedFaq);
+  const resultTitle = matchedGuide
+    ? matchedGuide.title.replace(/^ㄴ\s*/, '')
+    : (matchedFaq ? matchedFaq.question : '');
+
+  // 노드가 바뀌면 복사 안내 상태 초기화
+  useEffect(() => {
+    setCopyNotice('');
+    setCopyFailed(false);
+    setIsJustCopied(false);
+  }, [currentNode]);
+
+  // 최종 진단 결과 도달 시 sessionStorage에 최근 진단 내역 저장 (상세 매뉴얼 하단 연동용)
+  useEffect(() => {
+    if (isResultNode && currentData?.question) {
+      saveLastDiagnosis({
+        nodeId: currentNode,
+        decisionPath,
+        diagnosisText: currentData.question,
+        resultTargetId,
+        resultTitle,
+      });
+    }
+  }, [isResultNode, currentNode, decisionPath, currentData, resultTargetId, resultTitle]);
+
+  // 카카오톡 CS 전달용 진단 요약 텍스트
+  const wizardSummaryText = useMemo(() => {
+    if (!isResultNode || !currentData?.question) return '';
+    return formatWizardSummary({
+      decisionPath,
+      diagnosisText: currentData.question,
+      fallbackTitle: resultTitle,
+    });
+  }, [isResultNode, decisionPath, currentData, resultTitle]);
+
+  const handleCopyOnly = useCallback(async () => {
+    if (!wizardSummaryText) return;
+    const copied = await copyTextToClipboard(wizardSummaryText);
+    if (copied) {
+      setCopyFailed(false);
+      setIsJustCopied(true);
+      setCopyNotice('진단 내역이 클립보드에 복사되었습니다.');
+      setTimeout(() => setIsJustCopied(false), 2500);
+    } else {
+      setCopyFailed(true);
+      setIsPreviewOpen(true);
+      setCopyNotice('자동 복사가 제한된 환경입니다. 아래 미리보기 내용을 직접 복사해 주세요.');
+    }
+  }, [wizardSummaryText]);
+
+  const handleCopyAndOpenKakao = useCallback(async () => {
+    if (!wizardSummaryText) return;
+    const copied = await copyTextToClipboard(wizardSummaryText);
+    if (copied) {
+      setCopyFailed(false);
+      setCopyNotice('진단 내역이 복사되었습니다. 카카오톡 채팅창에 바로 붙여넣기 해주세요.');
+    } else {
+      setCopyFailed(true);
+      setIsPreviewOpen(true);
+      setCopyNotice('자동 복사가 제한된 환경입니다. 아래 미리보기 내용을 복사해 카카오톡에 붙여넣어 주세요.');
+    }
+    window.open(KAKAO_CHAT_URL, '_blank', 'noopener,noreferrer');
+  }, [wizardSummaryText]);
+
   if (!wizardFlow || !currentData) {
     return (
       <div style={{ padding: '6rem 2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
@@ -202,16 +291,6 @@ function TroubleshootingWizard({ setActivePage }) {
   const currentRollingOption = rollingOptions.length > 0 
     ? rollingOptions[tickerIndex % rollingOptions.length] 
     : null;
-
-  // 최종 결과 노드의 연결 문서 확인 (실제 가이드 또는 FAQ에 존재하는 ID인지 검증)
-  const resultTargetId = isResultNode && resultOnlyOption?.result ? resultOnlyOption.result.trim() : '';
-  const matchedGuide = resultTargetId && resultTargetId !== '결과생성대기중'
-    ? (allGuideItems || []).find(g => g.id === resultTargetId)
-    : null;
-  const matchedFaq = resultTargetId && resultTargetId !== '결과생성대기중'
-    ? (faqItems || []).find(f => f.id.toLowerCase() === resultTargetId.toLowerCase())
-    : null;
-  const hasValidResultLink = Boolean(matchedGuide || matchedFaq);
 
   // 우측(모바일은 접이식) 실시간 진단 경로 패널 렌더링
   const renderPathPanel = () => (
@@ -553,32 +632,146 @@ function TroubleshootingWizard({ setActivePage }) {
                             <ExternalLink size={15} />
                           </button>
                         ) : (
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', width: '100%' }}>
-                            <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                              상세 안내 매뉴얼이 준비 중입니다. 추가 점검이 필요하시면 고객센터로 문의해 주세요.
-                            </span>
+                          <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                            상세 안내 매뉴얼이 준비 중입니다. 아래 버튼으로 진단 내역을 보내주시면 빠르게 안내해 드립니다.
+                          </span>
+                        )}
+                      </div>
+
+                      {/* 모든 최종 진단 결과 카드 공통: 진단 내역 복사 후 카카오톡 CS 상담 연동 */}
+                      <div style={{
+                        paddingTop: '1rem',
+                        borderTop: '1px solid var(--surface-border)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.75rem'
+                      }}>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                          여분 부품이 없거나 해결이 어려우신가요? 선택한 증상을 그대로 전달해 상담받을 수 있습니다.
+                        </p>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={handleCopyAndOpenKakao}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.45rem',
+                              background: '#FEE500',
+                              color: '#191919',
+                              border: '1px solid rgba(0,0,0,0.08)',
+                              padding: '0.68rem 1.15rem',
+                              borderRadius: 'var(--radius-md)',
+                              fontSize: '0.9rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              boxShadow: 'var(--shadow-sm)',
+                              transition: 'opacity 0.2s'
+                            }}
+                            onMouseEnter={e => { e.currentTarget.style.opacity = '0.9'; }}
+                            onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+                          >
+                            <MessageCircle size={17} />
+                            진단 내역 복사 후 카카오톡 상담하기
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleCopyOnly}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              background: isJustCopied ? '#ecfdf5' : '#ffffff',
+                              color: isJustCopied ? '#047857' : 'var(--text-secondary)',
+                              border: isJustCopied ? '1px solid #6ee7b7' : '1px solid var(--surface-border)',
+                              padding: '0.66rem 0.95rem',
+                              borderRadius: 'var(--radius-md)',
+                              fontSize: '0.85rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                          >
+                            {isJustCopied ? <Check size={15} /> : <Copy size={15} />}
+                            {isJustCopied ? '복사됨' : '내역만 복사'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsPreviewOpen((prev) => !prev)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.3rem',
+                              background: 'transparent',
+                              color: 'var(--ci-primary)',
+                              border: 'none',
+                              padding: '0.5rem 0.35rem',
+                              fontSize: '0.82rem',
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {isPreviewOpen ? '미리보기 숨기기' : '복사될 내용 미리보기'}
+                            {isPreviewOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                          </button>
+                        </div>
+
+                        {copyNotice && (
+                          <div
+                            role="status"
+                            style={{
+                              padding: '0.65rem 0.9rem',
+                              borderRadius: 'var(--radius-sm, 8px)',
+                              background: copyFailed ? '#fef3c7' : '#eff6ff',
+                              border: copyFailed ? '1px solid #fcd34d' : '1px solid #bfdbfe',
+                              color: copyFailed ? '#92400e' : '#1e40af',
+                              fontSize: '0.82rem',
+                              lineHeight: 1.5,
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.5rem'
+                            }}
+                          >
+                            <span>{copyNotice}</span>
                             <a
-                              href="https://pf.kakao.com/_xhxhRZxl/chat"
+                              href={KAKAO_CHAT_URL}
                               target="_blank"
                               rel="noopener noreferrer"
                               style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.45rem',
-                                background: '#FEE500',
-                                color: '#191919',
-                                padding: '0.6rem 1.05rem',
-                                borderRadius: 'var(--radius-md)',
-                                fontSize: '0.88rem',
+                                color: copyFailed ? '#92400e' : '#1d4ed8',
                                 fontWeight: 700,
-                                textDecoration: 'none',
-                                boxShadow: 'var(--shadow-sm)'
+                                textDecoration: 'underline',
+                                whiteSpace: 'nowrap'
                               }}
                             >
-                              <MessageCircle size={16} />
-                              카카오톡 상담하기
+                              카카오톡 채널 열기
                             </a>
                           </div>
+                        )}
+
+                        {isPreviewOpen && (
+                          <pre
+                            style={{
+                              margin: 0,
+                              padding: '0.85rem 1rem',
+                              borderRadius: 'var(--radius-sm, 8px)',
+                              border: '1px solid var(--surface-border)',
+                              background: '#f8fafc',
+                              color: 'var(--text-primary)',
+                              fontSize: '0.8rem',
+                              lineHeight: 1.6,
+                              whiteSpace: 'pre-wrap',
+                              wordBreak: 'break-word',
+                              fontFamily: 'inherit'
+                            }}
+                          >
+                            {wizardSummaryText}
+                          </pre>
                         )}
                       </div>
                     </div>

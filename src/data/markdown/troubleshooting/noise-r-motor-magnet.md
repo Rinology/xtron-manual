@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 자석 조각이 돌아가며 배선을 끊을 수 있으니 억지로 굴리지 마세요.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

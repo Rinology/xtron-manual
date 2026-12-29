@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 오일이 묻은 패드와 로터는 세척하거나 함께 교체해야 제동 소음이 안 납니다.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

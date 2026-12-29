@@ -4,6 +4,26 @@
 
 ---
 
+## 📅 [2026-12-29] Phase 2. 자가진단 분기 내용 → 카카오톡 CS 상담 연동 및 `ResolutionFooter` 단일화
+
+### ✨ 신규 유틸 (`src/utils/wizardSummary.js`)
+- `KAKAO_CHAT_URL`(`https://pf.kakao.com/_xhxhRZxl/chat`) 및 `sessionStorage` 키(`xtron_wizard_session_v1`, `xtron_wizard_last_diagnosis_v1`) 상수를 통합 관리합니다.
+- `decisionPath`와 최종 진단 결과를 `[엑스트론 자가진단 내역]` 표준 상담 메시지로 자동 조합하는 `formatWizardSummary()`와 `extractDiagnosisTitle()`를 추가했습니다.
+- 최근 완료 진단 내역 저장·조회·초기화(`saveLastDiagnosis`, `readLastDiagnosis`, `clearLastDiagnosis`) 및 `navigator.clipboard` + `execCommand` 폴백을 지원하는 `copyTextToClipboard()` 유틸을 구현했습니다.
+
+### 🔗 자가진단 마법사 연동 (`src/components/TroubleshootingWizard.jsx`)
+- 매뉴얼/FAQ 연결 여부와 관계없이 **모든 최종 진단 결과 카드**에 **`[진단 내역 복사 후 카카오톡 상담하기]`**, **`[내역만 복사]`**, **`[복사될 내용 미리보기]`** 토글을 상시 노출합니다.
+- 상담 버튼 클릭 시 요약 텍스트를 클립보드에 자동 복사하고, `"진단 내역이 복사되었습니다. 카카오톡 채팅창에 바로 붙여넣기 해주세요."` 안내 배너(팝업 차단 대비 직접 이동 링크 포함)를 표시한 뒤 공식 채널을 새 탭으로 엽니다.
+- 최종 결과 도달 시 `sessionStorage`에 최근 진단 내역을 저장하고, `[다시 시작]` 시 함께 초기화합니다.
+
+### 🧩 상세 매뉴얼 하단 `ResolutionFooter` 단일화 및 중복 CTA 정리 (`src/components/ResolutionFooter.jsx`, `src/components/GuideContent.jsx`, `src/data/markdown/**/*.md`)
+- `ResolutionFooter.jsx`의 구버전 카카오 링크(`http://pf.kakao.com/_xnknxkj`)를 공식 채널(`https://pf.kakao.com/_xhxhRZxl/chat`)로 통일하고, 부제를 `엑스트론 본사 공식 채널`로 정리했습니다. 전국 대리점 안내 링크도 `https://xtronmap.kr`로 통일했습니다.
+- 자가진단에서 상세 매뉴얼로 넘어온 경우(`sessionStorage`에 최근 진단 내역 존재), 문서 하단에 **`[방금 진단한 내역 복사 후 카카오톡 상담하기]`** 강조 카드와 미리보기·단독 복사 버튼을 함께 노출합니다.
+- `GuideContent.jsx`에 `<ResolutionFooter activePage={activePage} />`를 마운트하고(`admin` 제외), 에러 화면의 카카오 링크도 `KAKAO_CHAT_URL`로 통일했습니다.
+- 마크다운 60개 파일 하단에 개별 하드코딩되어 있던 중복 `<div class="md-cta-container">` HTML 블록을 일괄 제거해(총 537줄 삭제, 잔존 0건) 하단 CTA 유지보수 포인트를 `ResolutionFooter.jsx` 단일 컴포넌트로 통합했습니다.
+
+---
+
 ## 📅 [2026-12-29] 자가진단 봇(Xenie) 무결성 규칙 문서화 및 미연결 문서·고아 노드 전면 연결
 
 ### ✨ 2026 현장 AS 사례(전기자전거) 반영 및 행동 결심·사진 자리 규칙 강화

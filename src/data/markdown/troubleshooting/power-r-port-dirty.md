@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 핀이 부러지거나 탄 흔적이 있으면 충전기를 꽂지 말고 AS를 접수하세요.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

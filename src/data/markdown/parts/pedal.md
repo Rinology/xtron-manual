@@ -52,16 +52,6 @@
 
 ### 🚑 크랭크 나사선 훼손 시
 조립 실수로 나사선(야마)이 훼손되었다면, 주행중 페달이 탈락할 수 있음으로 즉시 라이딩을 중단하고 가까운 서비스 센터를 방문하세요.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    💬 카카오톡 상담
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    📍 전국 대리점 위치
-  </a>
-</div>
-
 <br>
 
 ### 📊 페달 조립 한눈에 보기

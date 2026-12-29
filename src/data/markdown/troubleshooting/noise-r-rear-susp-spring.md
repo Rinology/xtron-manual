@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 완충 기능이 떨어지면 프레임 연결부에 무리가 갈 수 있습니다.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

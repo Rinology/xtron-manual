@@ -18,12 +18,3 @@
 
 > [!TIP]
 > 가파른 오르막에서는 페달 기어를 가볍게(저단) 변속하고 함께 밟아주면 과열을 줄일 수 있습니다.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

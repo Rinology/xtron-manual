@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 전용 미네랄 오일이 아닌 다른 기름을 넣으면 내부 고무 패킹이 녹습니다.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>

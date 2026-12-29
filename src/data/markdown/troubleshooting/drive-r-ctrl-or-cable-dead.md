@@ -18,12 +18,3 @@
 
 > [!WARNING]
 > 메인 하네스(배선)는 차체 내부를 지나므로 전문 장비를 갖춘 곳에서 점검해야 합니다.
-
-<div class="md-cta-container">
-  <a href="http://pf.kakao.com/_xhxhRZxl/chat" target="_blank" class="md-btn md-btn-kakao">
-    카카오톡 상담하기
-  </a>
-  <a href="https://qualisports.kr/board/free/agency_list_with_map.html" target="_blank" class="md-btn md-btn-dealer">
-    가까운 대리점 찾기
-  </a>
-</div>
