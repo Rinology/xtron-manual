@@ -32,6 +32,18 @@
 
 ## 📅 [2026-12-29] 자가진단 봇(Xenie) 무결성 규칙 문서화 및 미연결 문서·고아 노드 전면 연결
 
+### ✨ 고객 의견함(관계형 DB · Google Chat 카드 v2 웹훅 · 개인정보 동의서) 신설 (`feature/full-guides`)
+- **별도 의견함 스프레드시트 3개 시트 관계형 구조 구축 (AppSheet 연동 대응)**
+  - `Feedbacks`(PK: `FeedbackID`, 고객 의견·자동 첨부 페이지/자가진단 경로·연락처·동의 버전·처리 상태)
+  - `ChangeLogs`(FK: `FeedbackID`, 관리자·AI에이전트·시스템의 변경/반영 이력 추적)
+  - `ConsentPolicies`(PK: `ConsentVersion`, 개인정보 수집·이용 동의서 버전 관리 `v1.0` 등록)
+- **Vercel 서버리스 수신기 & Google Chat 카드 v2 알림 (`api/feedback.js`, `vercel.json`)**
+  - `/api/feedback` POST 엔드포인트 추가(스팸 방지 허니팟, 연락처 입력 시 개인정보 동의 필수 검증, KST 타임스탬프 및 `FB-`/`LOG-` 고유 ID 발급).
+  - Google Chat `cardsV2` 포맷 웹훅 전송 및 Google Apps Script(`scripts/feedback-apps-script.gs`) 연동을 통한 관계형 시트 자동 적재 지원.
+  - `vercel.json` 리라이트를 `/((?!api/).*)`로 수정해 `/api/*` 경로가 서버리스 함수로 정상 라우팅되도록 보정.
+- **프론트엔드 의견 등록 UI (`src/components/FeedbackModal.jsx`, `src/components/Footer.jsx`, `src/App.jsx`)**
+  - 하단 `가이드 의견 보내기` 버튼 및 모달 추가(현재 페이지·최근 자가진단 경로 자동 첨부, 이름·이메일·연락처 선택 수집, 접이식 개인정보 수집·이용 동의서 `v1.0`).
+
 ### ✨ 2026 현장 AS 사례(전기자전거) 반영 및 행동 결심·사진 자리 규칙 강화
 - **에이전트 규칙 보강 (`.agents/WIZARD_RULES.md`, `.agents/GUIDE_STYLE_RULES.md`)**
   - **물음표(`?`) 없는 행동 결심 원칙** 신설: 모든 결과 노드와 가이드를 `① 지금 손으로 해볼 1가지 행동 → ② 여분 부품이 없거나 미해결 시 찍어 보낼 사진 + 본사 CS/대리점 접수 안내` 구조로 마무리하도록 명문화했습니다.

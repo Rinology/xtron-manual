@@ -7,6 +7,7 @@ import GuideContent from './components/GuideContent';
 import ProgressBar from './components/ProgressBar';
 import BackToTop from './components/BackToTop';
 import SearchModal from './components/SearchModal';
+import FeedbackModal from './components/FeedbackModal';
 import TroubleshootingWizard from './components/TroubleshootingWizard';
 import FaqBoard from './components/FaqBoard';
 import useSecurity from './hooks/useSecurity';
@@ -43,6 +44,7 @@ function App() {
   
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isInitialRouteResolved, setIsInitialRouteResolved] = useState(false);
   const [historyDepth, setHistoryDepth] = useState(0);
   const isPopStateRef = React.useRef(false);
@@ -210,6 +212,14 @@ function App() {
         onClose={handleCloseSearch} 
         onSelect={handleSelectSearch} 
       />
+
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+        activePage={activePage}
+        allGuideItems={allGuideItems}
+        faqItems={faqItems}
+      />
       
       <div 
         className="main-content"
@@ -237,7 +247,7 @@ function App() {
             <GuideContent activePage={activePage} setActivePage={setActivePage} />
           )}
         </main>
-        <Footer activePage={activePage} />
+        <Footer activePage={activePage} onOpenFeedback={() => setIsFeedbackOpen(true)} />
         <BackToTop />
       </div>
     </div>
