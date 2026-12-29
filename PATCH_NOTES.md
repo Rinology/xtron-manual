@@ -4,6 +4,45 @@
 
 ---
 
+## 📅 [2026-12-29] 자가진단 봇(Xenie) 무결성 규칙 문서화 및 미연결 문서·고아 노드 전면 연결
+
+### ✨ 2026 현장 AS 사례(전기자전거) 반영 및 행동 결심·사진 자리 규칙 강화
+- **에이전트 규칙 보강 (`.agents/WIZARD_RULES.md`, `.agents/GUIDE_STYLE_RULES.md`)**
+  - **물음표(`?`) 없는 행동 결심 원칙** 신설: 모든 결과 노드와 가이드를 `① 지금 손으로 해볼 1가지 행동 → ② 여분 부품이 없거나 미해결 시 찍어 보낼 사진 + 본사 CS/대리점 접수 안내` 구조로 마무리하도록 명문화했습니다.
+  - **촬영 담당자용 사진 자리 3요소 필수화**: 모든 `placehold.co` 자리에 `[부위 위치] + [강조 요소(빨간 화살표·줄자·비교)] + [촬영 구도]`를 기재하고, `드롭아웃`, `방수 커넥터 화살표`, `스피드센서·자석 간격`, `변속 차단 빨간 커넥터`, `4핀/6핀 단자` 등 위치가 헷갈리는 부위에 위치 안내 사진 자리를 필수로 배치하도록 추가했습니다.
+- **신규 공식 가이드 2건 추가 및 기존 1건 보강 (`BranchDeploy`, `AS-manual` A115:P116)**
+  - `src/data/markdown/troubleshooting/error-code-guide.md` (`error-code-guide`): 공통 1차 점검 3단계, 에러코드별 표(`E37`, `E09/E30`, `에러 1·6`, `Motor position sensor fault!`, `short circuit fault!`), 미드모터 빨간 커넥터 확인 및 연쇄 합선 경고 수록.
+  - `src/data/markdown/parts/model-year-parts.md` (`model-year-parts`): 차대번호·휠 모양·드롭아웃(160/170mm)·4핀/6핀 단자 촬영 지시형 사진 자리 4종 및 엑스트론 프로 연식별 비교표 수록.
+  - `src/data/markdown/troubleshooting/noise-fender-vibe.md`: 저속 진동 소음 5mm 고무와셔 보강 단계 및 사진 자리 추가.
+- **`FAQ` 시트 4건 신규 추가 및 `FAQ-032` 보강**
+  - `FAQ-032` 보강(삼성 10만 원·LG 15만 원, 본사 입고 약 2주, 왕복 택배비 및 일괄 교체 부품 명시).
+  - 신규 추가: `FAQ-048`(겨울철 저온 충전 차단·초록불), `FAQ-049`(워킹모드 시속 5km), `FAQ-050`(에러코드 1차 대처), `FAQ-051`(연식별·볼트 S/B 부품 주문 주의).
+- **`자가진단봇` 시트 전기자전거 현장 분기 19행 추가 (`A394:I412`)**
+  - `drive_err_mono_q1`(E37, E30/E09, 에러 1·6), `cat_drive → drive_intermittent_q1`(유성기어 헛돔, 미드모터 변속 차단 센서, 연쇄 합선 일괄 점검), `power_charge_green_q1`(겨울철 초록불), `noise_front_q1`(앞브레이크 패드 유격 vs 앞샥 판별), `cat_usage`(연식·부품 규격 확인) 연결.
+  - *(Phase 2 카카오톡 CS 진단 내역 복사·연동 UI 및 사륜스쿠터 분기는 이번 작업에서 제외)*
+
+### 📋 에이전트 규칙 및 자동 검증 도구 추가 (`.agents/WIZARD_RULES.md`, `.agents/AGENTS.md`, `scripts/validate_wizard_sheet.py`)
+- **자가진단 봇 편집 표준 문서 신설 (`.agents/WIZARD_RULES.md`)**
+  - 스무고개(자가진단 봇)의 풍부한 분기 설계 원칙, 구조 무결성 5대 절대 규칙(고아 노드·깨진 `NextNodeID`·미연결 `ResultItemID`·빈 `Status`·미연결 고객용 문서 각 0건), 고객 눈높이 용어 순화 기준을 명문화하고 `.agents/AGENTS.md`에 연동했습니다.
+- **무결성 자동 검증 스크립트 추가 (`scripts/validate_wizard_sheet.py`)**
+  - 내보낸 `AS메뉴얼` 시트를 기준으로 고아 노드, 깨진 분기, 미연결 `ResultItemID`, 빈 `Status`, `AS-manual` 미연결 고객용 문서를 한 번에 검사하는 자동 검증 도구를 추가했습니다.
+
+### 🔗 `자가진단봇` 시트 구조 정비·미연결 문서 31건 전면 연결 및 용어 순화
+- **고아 노드 3건 및 `Status` 누락 1건 해결**
+  - `start`(Row 4) → `cat_noise_check` 연결로 부착물 1차 확인 분기 복원, `drive_display_q1`(Row 191) → `drive_display_swap_q1` → `drive_r_lcd_board_dead` 연결 및 고객 친화 문구로 개선, Row 115(`power_no_on_q3`) 누락된 `Status`를 `BranchDeploy`로 보정했습니다.
+- **미연결 고객용 매뉴얼 31건 전면 연결 (총 70행 확장, A324:I393)**
+  - 흙받이 진동 소음 결과 노드(`noise_r_fender_*`)의 `ResultItemID`를 실제 문서(`noise-fender-vibe`)로 바로잡고, 오르막·출발 시 모터 진동음(`noise-fender`) 분기를 `noise_elec_vib_q1` 하위에 연결했습니다.
+  - `cat_usage` 하위에 배터리 탈착·폐기(`battery-seatpost`, `battery-ktx-4pin`, `battery-ktx-6pin`, `battery-disposal`), 부품 장착(`kickstand-TypeA/B`, `frontrack-typec-front/rear`, `battery-braket`, `suntour-seatpost`), 계기판·주행 기능(`lcd-image`, `lcd-display-mode`, `lcd-walk-mode`, `lcd-cruise-mode`, `drive`) 분기를 확장했습니다.
+  - 신규 5번째 대분류 `cat_riding_care`(주행 세팅 · 안전 수칙 · 보증·설명서 안내)를 추가해 자세·통증(`seat`, `seat-height`, `handle-height`, `setting`, `riding-pain-care`), 주행·점검(`brake-downhill`, `uphill-riding`, `tire-pressure-basic`, `inform`), 법규·보관(`drive-mode`, `parking`, `regulation`), 보증·설명서(`warranty-policy`, `maintenance-cycle`, `downloads`)까지 모든 고객용 문서를 연결했습니다.
+- **어려운 정비 전문 용어 23개 행 고객 눈높이 문구로 순화**
+  - `베어링`, `유격`, `단선`, `쇼트`, `블리딩`, `캘리퍼`, `프리휠`, `MOSFET` 등 이해하기 어려운 용어를 쉬운 일상 표현으로 다듬었습니다.
+
+### 🐛 코드 동기화 (`src/components/TroubleshootingWizard.jsx`)
+- **롤링 티커(`rollingOptions`) 동적 카테고리 추출 적용**
+  - 하드코딩된 `midCategoryIds` 대신 시트의 `cat_*` 분기(`cat_usage`, `cat_riding_care` 포함)에서 자동으로 세부 증상 예시를 추출하도록 개선했습니다.
+
+---
+
 ## 📅 [2026-12-14] 자가진단 마법사(Xenie) 시작 화면 대분류 노출 및 최종 진단 결과 카드 UI 개선
 
 ### 🐛 버그 수정 및 UI 개선 (`src/components/TroubleshootingWizard.jsx`)

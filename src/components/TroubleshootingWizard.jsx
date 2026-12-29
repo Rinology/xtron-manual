@@ -127,7 +127,9 @@ function TroubleshootingWizard({ setActivePage }) {
   // 롤링 티커용 중간 분기 증상 예시 추출 (start 및 cat_* 게이트가 아닌 실제 세부 질문으로 직통 진입)
   const rollingOptions = useMemo(() => {
     if (!wizardFlow) return [];
-    const midCategoryIds = ['cat_electric', 'cat_electric_on', 'cat_drive', 'cat_safety', 'cat_gear', 'cat_light', 'cat_noise'];
+    const midCategoryIds = Object.keys(wizardFlow).filter(
+      (id) => id.startsWith('cat_') && id !== 'cat_noise_check' && id !== 'cat_mechanical'
+    );
     const buckets = midCategoryIds
       .map(id =>
         (wizardFlow[id]?.options || [])
