@@ -19,26 +19,38 @@
       <span class="warranty-period-label">2026.01.01 이전 구매</span>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">프레임</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/frame-xtron.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">프레임</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">1년 / 10,000km</div>
         <div class="warranty-sub">선도래 기준</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">배터리 · 모터</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/battery-motor-ktx.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">배터리 · 모터</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">6개월</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">컨트롤러 · 전기 계통</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/controller-xtron.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">컨트롤러 · 전기 계통</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">6개월</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">소모품 · 분실 부품</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/consumables-bolt.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">소모품 · 분실 부품</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">보증 제외</div>
         <div class="warranty-sub">유상 처리</div>
@@ -52,27 +64,39 @@
       <span class="warranty-badge-current">현행 · 정품 등록 시</span>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">프레임</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/frame-xtron.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">프레임</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value warranty-value-highlight">2년 / 15,000km</div>
         <div class="warranty-sub">선도래 기준</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">배터리 · 모터</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/battery-motor-ktx.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">배터리 · 모터</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value warranty-value-highlight">1년 / 10,000km</div>
         <div class="warranty-sub">선도래 기준</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">컨트롤러 · 전기 계통</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/controller-xtron.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">컨트롤러 · 전기 계통</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">6개월</div>
       </div>
     </div>
     <div class="warranty-row">
-      <span class="warranty-part">소모품 · 분실 부품</span>
+      <div class="warranty-part-wrap">
+        <span class="warranty-picto"><img src="/icons/pictograms/consumables-bolt.svg" alt="" class="picto-icon" /></span>
+        <span class="warranty-part">소모품 · 분실 부품</span>
+      </div>
       <div class="warranty-value-wrap">
         <div class="warranty-value">보증 제외</div>
         <div class="warranty-sub">유상 처리</div>

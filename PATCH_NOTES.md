@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-31] XTRON PRO 실사 기반 단색 SVG 픽토그램 4종 및 보증 카드 적용안 A 반영
+
+- **실사 기반 단색 SVG 픽토그램 4종 추가 (`public/icons/pictograms/*.svg`)**: XTRON PRO 실사 외형을 반영한 `frame-xtron.svg`(아치형 접이식 프레임), `battery-motor-ktx.svg`(KTX형 슬랜트 배터리·리어 허브 모터), `controller-xtron.svg`(알루미늄 방열판 컨트롤러·방수 커넥터), `consumables-bolt.svg`(볼트·육각 너트)를 Vercel 정적 자산(각 0.5~1.5KB, `viewBox="0 0 64 64"`, `#0f172a`)으로 추가했습니다.
+- **품질 보증 카드 적용안 A 반영 (`src/data/markdown/basic/warranty-policy.md`, `src/index.css`)**: 기존 2열 비교 카드 각 행 좌측에 38px 원형 배경 + 26px 단색 픽토그램을 배치했습니다.
+- **렌더러 예외 처리 및 FAQ `[보증카드]` 추출기 안정화 (`src/components/GuideContent.jsx`, `src/components/FaqBoard.jsx`)**: `/icons/pictograms/` 및 `.picto-icon` 이미지가 CDN 경로 치환·사진 테두리 없이 그대로 렌더링되도록 처리하고, `extractWarrantyGridBlock`을 `<div>` 중첩 깊이 파서로 개선했습니다.
+- **에이전트 규칙 업데이트 (`.agents/AGENTS.md`, `.agents/GUIDE_STYLE_RULES.md`)**: 실사 기반 단색 하드웨어 SVG 픽토그램 제작·저장 규칙을 추가했습니다.
+
+---
+
 ## [2026-12-31] 설명서 연도 드롭다운, 소음 오디오 플레이어, 법규 카드 및 FAQ 시트 직접 정리
 
 - **설명서 다운로드 연도 분리 (`src/components/ManualDownloadsGuide.jsx`, `downloads.md`, `GuideContent.jsx`)**: 최상단 연도 섹션만 `최신`으로 즉시 노출하고, 이전 연도는 `과거 설명서 다운로드` 드롭다운 + `다운로드 ↓` 버튼으로 선택하도록 개편했습니다.

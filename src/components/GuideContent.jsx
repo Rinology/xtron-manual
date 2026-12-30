@@ -329,6 +329,13 @@ const MarkdownComponents = {
     return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
   },
   img: ({node, src, alt, ...props}) => {
+    if (
+      (typeof src === 'string' && src.startsWith('/icons/pictograms/')) ||
+      (typeof props.className === 'string' && props.className.includes('picto-icon'))
+    ) {
+      return <img src={src} alt={alt || ''} {...props} />;
+    }
+
     const fullSrc = resolveMediaUrl(src);
     const isVideo = isVideoUrl(fullSrc);
 

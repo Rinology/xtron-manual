@@ -36,5 +36,6 @@
 
 ## 3. 문법 및 서식 제한 (GFM 순수화)
 * **이모티콘 금지 (No-Emoji)**: 본문·제목·표·다이어그램에 `⚠️`, `💡`, `✔️`, `🔄`, `👉`, `🔧`, `❶❷❸` 같은 유니코드 이모티콘/특수기호를 사용하지 않습니다. Alert는 `> [!NOTE]`/`[!TIP]`/`[!WARNING]`/`[!CAUTION]`(한글 라벨 자동 렌더링)을 쓰고, 표의 상태값은 `점검`, `교체` 텍스트(자동 배지 렌더링)를 사용합니다.
+* **단색 하드웨어 SVG 픽토그램**: 카드·비교표에 아이콘이 필요한 경우 실제 XTRON 제품 실사 외형을 반영한 단색 SVG(`public/icons/pictograms/*.svg`, `viewBox="0 0 64 64"`, `#0f172a`, 2.2~2.4px, `class="picto-icon"`)만 사용합니다. 사진·영상·음원·PDF는 기존대로 Cloudflare R2에 업로드합니다.
 * **불필요한 HTML 금지**: `<div align="center">`, `<img style=...>`, `<b>`, `<font>`, 문장 중간의 과도한 `<br>`을 사용하지 않습니다. *(단, `.md-cta-container` 버튼 블록과 `VideoPlayer`용 예외 제외)*
 * **단순 표 유지**: `warranty-policy.md`, `maintenance-cycle.md`, `drive-mode.md` 같은 비교/주기 표 문서는 GFM 표 구조를 유지합니다.

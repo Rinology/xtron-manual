@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- XTRON horizontal KTX-type battery pack (upper) + rear hub motor (lower right) -->
+  <!-- Battery main body: flat base, tall left back, slanted nose sloping right -->
+  <path d="M6 29.5 L7.5 21 C8 18.8 9.8 17.5 12 17.5 L34.5 19.5 C38 19.8 43 22 47.5 25.5 L50 28.5 L50.5 34.5 C50.5 36.2 49.2 37.5 47.5 37.5 L8 35.5 C6.6 35.4 5.7 34.2 5.8 32.8 Z" fill="#0f172a" stroke="none"/>
+  <!-- Top recessed carry handle pocket (signature KTX cutout) -->
+  <path d="M37.5 21.6 L44.5 24.8 L42.5 28.8 L35.5 25.5 Z" fill="#ffffff" stroke="none"/>
+  <!-- Side seam line -->
+  <line x1="7" y1="30.5" x2="49.5" y2="33" stroke="#ffffff" stroke-width="1.1"/>
+  <!-- Lightning bolt on battery body -->
+  <path d="M22.5 21.2 L18.5 26.8 H21.4 L20.2 31.2 L24.6 25.4 H21.6 Z" fill="#ffffff" stroke="none"/>
+  <!-- Charging port & power button dots (lower right nose) -->
+  <circle cx="42.5" cy="34.5" r="1.2" fill="#ffffff" stroke="none"/>
+  <circle cx="46.2" cy="34.8" r="1" fill="#ffffff" stroke="none"/>
+  <!-- Compact rear hub motor (lower right) -->
+  <circle cx="47" cy="48.5" r="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.1"/>
+  <circle cx="47" cy="48.5" r="4.8" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="47" cy="48.5" r="1.8" fill="#0f172a" stroke="none"/>
+  <line x1="55.5" y1="48.5" x2="59" y2="48.5" stroke="#0f172a" stroke-width="2.1"/>
+  <line x1="35" y1="48.5" x2="38.5" y2="48.5" stroke="#0f172a" stroke-width="2.1"/>
+</svg>

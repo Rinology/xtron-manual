@@ -827,7 +827,7 @@ mark {
 
 .warranty-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 10px 0;
@@ -837,6 +837,34 @@ mark {
 .warranty-row:last-child {
   border-bottom: none;
   padding-bottom: 2px;
+}
+
+.warranty-part-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.warranty-picto {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.warranty-card-featured .warranty-picto {
+  background: #e8eef5;
+}
+
+.warranty-picto .picto-icon {
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 
 .warranty-part {

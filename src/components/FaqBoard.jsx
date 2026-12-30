@@ -13,8 +13,24 @@ import VideoPlayer from './VideoPlayer';
 import warrantyPolicyMd from '../data/markdown/basic/warranty-policy.md?raw';
 
 const extractWarrantyGridBlock = (md) => {
-  const match = (md || '').match(/<div class="warranty-grid">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
-  return match ? match[0] : '';
+  const source = md || '';
+  const start = source.indexOf('<div class="warranty-grid">');
+  if (start === -1) return '';
+  const tagRegex = /<\/?div\b[^>]*>/gi;
+  tagRegex.lastIndex = start;
+  let depth = 0;
+  let match;
+  while ((match = tagRegex.exec(source)) !== null) {
+    if (match[0].startsWith('</')) {
+      depth -= 1;
+      if (depth === 0) {
+        return source.slice(start, match.index + match[0].length);
+      }
+    } else {
+      depth += 1;
+    }
+  }
+  return '';
 };
 
 const WARRANTY_CARD_BLOCK = extractWarrantyGridBlock(warrantyPolicyMd);
@@ -522,6 +538,12 @@ const MarkdownComponents = {
     return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
   },
   img: ({ node, src, alt, ...props }) => {
+    if (
+      (typeof src === 'string' && src.startsWith('/icons/pictograms/')) ||
+      (typeof props.className === 'string' && props.className.includes('picto-icon'))
+    ) {
+      return <img src={src} alt={alt || ''} {...props} />;
+    }
     const fullSrc = resolveMediaUrl(src);
     if (isVideoUrl(fullSrc)) {
       return <VideoPlayer src={fullSrc} title={alt || undefined} />;

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- XTRON real frame silhouette (left head tube -> folding hinge -> Y-braces -> seat tube -> rear triangle) -->
+  <!-- Main curved front beam (thickened tapered silhouette) -->
+  <path d="M9 32.5 Q16.5 27.5 24 26.5 L24 31.5 Q16.5 32.5 9 38 Z" fill="#0f172a" stroke-width="1.2"/>
+  <!-- Left vertical head tube -->
+  <rect x="4.5" y="30" width="4.5" height="9.5" rx="1" fill="#0f172a" stroke="none"/>
+  <!-- Folding hinge collar (diagonal) -->
+  <line x1="23.5" y1="25" x2="25.5" y2="33" stroke-width="2.6"/>
+  <!-- Upper brace from hinge to seat tube top -->
+  <path d="M25 27 Q29 24.5 31.5 18.5" stroke-width="2.2"/>
+  <!-- Lower brace from hinge to bottom bracket -->
+  <path d="M25 30.5 Q30 35 32.5 47" stroke-width="2.2"/>
+  <!-- Vertical center seat tube -->
+  <line x1="31.5" y1="13" x2="32.5" y2="47" stroke-width="3.2"/>
+  <!-- Rear seatstay (hinge/seat tube back to rear dropout) -->
+  <path d="M25 28.5 Q41 25.5 56.5 30.5" stroke-width="2.4"/>
+  <!-- Rear chainstay (BB up to rear dropout) -->
+  <line x1="32.5" y1="47" x2="56.5" y2="32.5" stroke-width="2.4"/>
+  <!-- Rear dropout hanger -->
+  <path d="M56 28.5 L59.5 30 L58.5 34.5 L55.5 33.5 Z" fill="#0f172a" stroke-width="1"/>
+  <!-- Bottom bracket pivot -->
+  <circle cx="32.5" cy="47" r="3" fill="#ffffff" stroke-width="2.2"/>
+</svg>
