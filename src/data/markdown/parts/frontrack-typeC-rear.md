@@ -36,7 +36,6 @@
 ---
 
 > [!WARNING]
-> **최종 설치 확인**
 > 장착 완료 후 바구니 뚜껑을 닫고 손으로 흔들어 흔들림(유격)이 없는지 반드시 확인하세요.
 
 ![마지막 확인](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_11.webp)

@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-30] 전체 가이드 114개 제목·폰트 위계 통일 및 에이전트 규칙 업데이트
+
+- **중복 페이지 제목 제거 (10개)**: 본문 첫 줄에 중복 노출되던 `#`/`###` 제목을 제거했습니다 (`maintenance-cycle.md`, `warranty-policy.md`, `downloads.md`, `release_checklist.md`, `battery-ktx-4pin/6pin.md`, `battery-seatpost.md`, `keybox-replacement.md`, `lcd-display-replacement.md`, `suntour-seatpost.md`).
+- **1차 단계 제목 `####` 승격 (20개)**: `parking.md`, `brake-guide.md` 등 제목 태그 없이 `**01 ...**`만 쓰이던 20개 문서의 단계 제목을 `#### 01 ...`로 통일했습니다.
+- **`###` 혼용 정리 (3개)**: `drive-mode.md`, `pedal.md`, `release_checklist.md`의 `###` 제목을 `####` 표준으로 정리하고, `pedal.md` 하위 단계를 `**01**`/`**02**`로 2차 위계화했으며 깨진 문자(`\ufffd`)를 수정했습니다.
+- **Alert 중복 소제목 & 레거시 HTML 정리**: `> [!ALERT]` 바로 아래의 단독 중복 소제목 34곳과 `<span style="color:red">` 등 인라인 HTML 4곳을 정리했습니다.
+- **렌더러 & 에이전트 규칙 동기화**: `GuideContent.jsx`의 `h4`를 `0.98rem` Bold로 조정하고, `.agents/AGENTS.md`, `.agents/GUIDE_STYLE_RULES.md`, `MARKDOWN_GUIDE.md`에 미니멀 타이포그래피·노이모지(No-Emoji)·3단계 제목 위계 규칙을 반영했습니다.
+
+---
+
 ## [2026-12-30] 본문 미니멀 타이포그래피 & 노이모지(No-Emoji) UI 전면 적용
 
 - `src/components/GuideContent.jsx`: 제목 앞 둥근 아이콘 박스(`?` 폴백 포함)를 제거하고 카테고리 라벨 + 굵은 제목 + 구분선으로 정리했습니다. Alert(`[!NOTE]`~`[!CAUTION]`)를 아이콘 없는 좌측 2px 컬러 라인 + 한글 라벨(`안내`, `팁`, `중요`, `주의`, `위험`)로 변경했습니다. PDF 다운로드 링크를 `PDF` 배지 + `다운로드 ↓` 리스트 행으로 개편하고, 표 안의 `점검`/`교체` 셀을 자동 텍스트 배지로 렌더링하도록 추가했습니다.

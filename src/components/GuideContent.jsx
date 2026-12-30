@@ -89,12 +89,33 @@ const markdownModules = import.meta.glob('../data/markdown/**/*.md', { query: '?
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeRaw];
 
+// Shared status badge renderer for maintenance cycle tables and legend callouts
+const renderStatusBadge = (label) => {
+  const isReplace = label === '교체';
+  return (
+    <span style={{
+      display: 'inline-block',
+      padding: '0.15rem 0.48rem',
+      borderRadius: '4px',
+      fontSize: '0.75rem',
+      fontWeight: 600,
+      background: isReplace ? 'rgba(220, 38, 38, 0.10)' : 'rgba(234, 88, 12, 0.10)',
+      color: isReplace ? '#b91c1c' : '#c2410c',
+      border: isReplace ? '1px solid rgba(220, 38, 38, 0.24)' : '1px solid rgba(234, 88, 12, 0.24)',
+      lineHeight: 1.3,
+      fontFamily: 'inherit',
+    }}>
+      {label}
+    </span>
+  );
+};
+
 // Markdown renderer components (defined at module scope so references stay stable across renders and media never remounts)
 const MarkdownComponents = {
   h1: ({node, ...props}) => <h1 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginTop: '1.6rem', marginBottom: '0.75rem', paddingBottom: '0.35rem', borderBottom: '1px solid var(--surface-border)' }} {...props} />,
   h2: ({node, ...props}) => <h2 style={{ fontSize: '1.15rem', color: 'var(--text-primary)', marginTop: '1.4rem', marginBottom: '0.65rem', paddingBottom: '0.35rem', borderBottom: '1px solid var(--surface-border)' }} {...props} />,
   h3: ({node, ...props}) => <h3 style={{ fontSize: '1.05rem', color: 'var(--text-primary)', marginTop: '1.35rem', marginBottom: '0.65rem', paddingBottom: '0.3rem', borderBottom: '1px solid var(--surface-border)' }} {...props} />,
-  h4: ({node, ...props}) => <h4 style={{ fontSize: '0.95rem', color: 'var(--text-primary)', marginTop: '1.1rem', marginBottom: '0.35rem' }} {...props} />,
+  h4: ({node, ...props}) => <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '1.35rem', marginBottom: '0.45rem' }} {...props} />,
   p: ({node, children, ...props}) => {
     let filteredChildren = children;
     if (node.children?.[0]?.type === 'text') {
@@ -182,6 +203,10 @@ const MarkdownComponents = {
     if (!inline && match && match[1] === 'mermaid') {
       return <MermaidChart chart={String(children).replace(/\n$/, '')} />;
     }
+    const codeText = String(children).trim();
+    if (!className && (codeText === '점검' || codeText === '교체')) {
+      return renderStatusBadge(codeText);
+    }
     return <code className={className} style={inline ? { background: 'rgba(0,0,0,0.05)', padding: '0.2rem 0.4rem', borderRadius: '4px', color: '#d1242f', fontFamily: 'monospace' } : {}} {...props}>{children}</code>;
   },
   table: ({node, children, ...props}) => (
@@ -196,23 +221,7 @@ const MarkdownComponents = {
         ? children[0].trim()
         : '';
     if (raw === '점검' || raw === '교체') {
-      const isReplace = raw === '교체';
-      return (
-        <td {...props}>
-          <span style={{
-            display: 'inline-block',
-            padding: '0.15rem 0.45rem',
-            borderRadius: '4px',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            background: isReplace ? 'var(--text-primary)' : 'rgba(15, 23, 42, 0.08)',
-            color: isReplace ? '#ffffff' : 'var(--text-primary)',
-            lineHeight: 1.3,
-          }}>
-            {raw}
-          </span>
-        </td>
-      );
+      return <td {...props}>{renderStatusBadge(raw)}</td>;
     }
     return <td {...props}>{children}</td>;
   },
