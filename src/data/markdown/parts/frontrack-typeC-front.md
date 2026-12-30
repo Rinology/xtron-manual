@@ -13,12 +13,12 @@
 
 #### 2. Step 1. L자 브라켓 장착
 
-**❶ 브라켓 위치 맞추기**
+**01 브라켓 위치 맞추기**
 L자 브라켓 정면 홀을 자전거 핸들 포스트 나사 홀에 맞춥니다.
 
 ![앞에 장착, 브라켓 위치 맞추기](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_6_front.webp)
 
-**❷ 브라켓 완전 고정**
+**02 브라켓 완전 고정**
 볼트를 손으로 가결합한 뒤 4mm 육각 렌치로 흔들림 없이 단단히 조입니다.
 
 ![앞에 장착, 브라켓 고정](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_7_front.webp)
@@ -27,17 +27,17 @@ L자 브라켓 정면 홀을 자전거 핸들 포스트 나사 홀에 맞춥니�
 
 #### 3. Step 2. 브라켓에 바구니 고정
 
-**❶ 바구니 안착**
+**01 바구니 안착**
 L자 브라켓의 고정 홀 4곳에 맞춰 바구니를 올립니다.
 
 ![앞에 장착, 바구니 안착](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_8_front.webp)
 
-**❷ 하단 볼트 고정**
+**02 하단 볼트 고정**
 바구니 뚜껑을 열고 바닥 홀에 볼트를 가결합한 뒤 육각 렌치로 강하게 조입니다.
 
 ![앞에 장착, 하단 고정](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_9_front.webp)
 
-**❸ 상단 볼트 고정**
+**03 상단 볼트 고정**
 위쪽 홀에도 볼트를 가결합한 뒤 육각 렌치로 강하게 조여 마무리합니다.
 
 ![앞에 장착, 상단 고정](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_10_front.webp)

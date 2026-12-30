@@ -12,22 +12,22 @@
 
 #### 2. 리어랙 장착 순서
 
-**❶ 위치 선정**
+**01 위치 선정**
 리어랙의 3개 홈 위에 바구니를 원하는 방향으로 올려놓습니다.
 
 ![리어랙에 장착, 위치 선정](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_1_rear.webp)
 
-**❷ 홈 정렬**
+**02 홈 정렬**
 리어랙 고정 홈이 잘 보이도록 바구니 위치를 반듯하게 맞춥니다.
 
 ![리어랙에 장착, 정렬](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_2_rear.webp)
 
-**❸ 볼트 임시 고정**
+**03 볼트 임시 고정**
 볼트와 와셔를 홈에 꽂고 손으로 가볍게 돌려 가결합합니다.
 
 ![리어랙에 장착, 임시 고정](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_3_rear.webp)
 
-**❹ 최종 위치 조정 및 완전 고정**
+**04 최종 위치 조정 및 완전 고정**
 바구니 최종 위치를 맞춘 뒤 4mm 육각 렌치로 단단히 조입니다.
 
 ![리어랙에 장착, 위치 정하기](project/xtron-guide/parts/FrontRack/frontrack_typeC_install_4_rear.webp)

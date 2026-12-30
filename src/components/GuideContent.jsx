@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
-import { ChevronLeft, ChevronRight, Link as LinkIcon, Check, Youtube, MessageCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Link as LinkIcon, Check, Youtube, Camera } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
 import { sanitizeUrl } from '../utils/security';
-import { Info, Lightbulb, AlertTriangle, ShieldAlert, BookOpen, FileDown, Camera } from 'lucide-react';
 import VideoPlayer from './VideoPlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
 import ResolutionFooter from './ResolutionFooter';
@@ -118,9 +117,8 @@ const MarkdownComponents = {
   blockquote: ({node, children, ...props}) => {
     let type = null;
     let title = '';
-    let Icon = Info;
     let color = 'var(--text-secondary)';
-    let bg = 'rgba(0,0,0,0.05)';
+    let bg = 'rgba(0,0,0,0.03)';
     let borderColor = 'var(--surface-border)';
 
     const getAllText = (n) => {
@@ -135,30 +133,29 @@ const MarkdownComponents = {
     if (match) {
       type = match[1].toLowerCase();
       if (type === 'note') {
-        title = 'Note'; Icon = Info; color = '#0969da'; bg = 'rgba(9, 105, 218, 0.05)'; borderColor = '#0969da';
+        title = '안내'; color = '#0969da'; bg = 'rgba(9, 105, 218, 0.04)'; borderColor = '#0969da';
       } else if (type === 'tip') {
-        title = 'Tip'; Icon = Lightbulb; color = '#1a7f37'; bg = 'rgba(26, 127, 55, 0.05)'; borderColor = '#1a7f37';
+        title = '팁'; color = 'var(--text-primary)'; bg = 'rgba(15, 23, 42, 0.03)'; borderColor = 'var(--text-secondary)';
       } else if (type === 'important') {
-        title = 'Important'; Icon = MessageCircle; color = '#8250df'; bg = 'rgba(130, 80, 223, 0.05)'; borderColor = '#8250df';
+        title = '중요'; color = '#6e40c9'; bg = 'rgba(110, 64, 201, 0.04)'; borderColor = '#6e40c9';
       } else if (type === 'warning') {
-        title = 'Warning'; Icon = AlertTriangle; color = '#9a6700'; bg = 'rgba(154, 103, 0, 0.05)'; borderColor = '#9a6700';
+        title = '주의'; color = '#9a6700'; bg = 'rgba(154, 103, 0, 0.05)'; borderColor = '#9a6700';
       } else if (type === 'caution') {
-        title = 'Caution'; Icon = ShieldAlert; color = '#d1242f'; bg = 'rgba(209, 36, 47, 0.05)'; borderColor = '#d1242f';
+        title = '위험'; color = '#d1242f'; bg = 'rgba(209, 36, 47, 0.05)'; borderColor = '#d1242f';
       }
     }
 
     if (type) {
       return (
         <div className={`markdown-alert markdown-alert-${type}`} style={{
-          borderLeft: `4px solid ${borderColor}`,
-          padding: '0.85rem 1.25rem',
-          margin: '1.25rem 0',
+          borderLeft: `2px solid ${borderColor}`,
+          padding: '0.65rem 1rem',
+          margin: '1.1rem 0',
           backgroundColor: bg,
-          borderRadius: '0 8px 8px 0',
+          borderRadius: '0 4px 4px 0',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: color, fontWeight: 'bold', marginBottom: '0.4rem', fontSize: '0.9rem' }}>
-            <Icon size={16} />
-            <span>{title}</span>
+          <div style={{ color: color, fontWeight: 700, marginBottom: '0.25rem', fontSize: '0.8rem', letterSpacing: '0.02em' }}>
+            {title}
           </div>
           <div className="markdown-alert-content" style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
             {children}
@@ -169,11 +166,11 @@ const MarkdownComponents = {
 
     return (
       <blockquote style={{
-        background: 'rgba(47, 98, 134, 0.05)',
-        borderLeft: '4px solid var(--ci-primary)',
-        padding: '0.85rem 1.25rem',
-        margin: '1.25rem 0',
-        borderRadius: '0 var(--radius-md) var(--radius-md) 0',
+        background: 'rgba(47, 98, 134, 0.04)',
+        borderLeft: '2px solid var(--ci-primary)',
+        padding: '0.65rem 1rem',
+        margin: '1.1rem 0',
+        borderRadius: '0 4px 4px 0',
         fontSize: '0.85rem'
       }} {...props}>
         {children}
@@ -192,6 +189,33 @@ const MarkdownComponents = {
       <table {...props}>{children}</table>
     </div>
   ),
+  td: ({node, children, ...props}) => {
+    const raw = typeof children === 'string'
+      ? children.trim()
+      : Array.isArray(children) && children.length === 1 && typeof children[0] === 'string'
+        ? children[0].trim()
+        : '';
+    if (raw === '점검' || raw === '교체') {
+      const isReplace = raw === '교체';
+      return (
+        <td {...props}>
+          <span style={{
+            display: 'inline-block',
+            padding: '0.15rem 0.45rem',
+            borderRadius: '4px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            background: isReplace ? 'var(--text-primary)' : 'rgba(15, 23, 42, 0.08)',
+            color: isReplace ? '#ffffff' : 'var(--text-primary)',
+            lineHeight: 1.3,
+          }}>
+            {raw}
+          </span>
+        </td>
+      );
+    }
+    return <td {...props}>{children}</td>;
+  },
   a: ({node, href, children, ...props}) => {
     if (href && href.endsWith('.pdf')) {
       const r2Url = import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr';
@@ -215,31 +239,59 @@ const MarkdownComponents = {
           rel="noopener noreferrer"
           download
           style={{
-            display: 'flex', flexDirection: 'column', gap: '0.75rem',
-            background: 'var(--ci-white)', border: '1px solid var(--surface-border)',
-            borderRadius: '12px', padding: '1.25rem', textDecoration: 'none',
-            boxShadow: 'var(--shadow-sm)', marginBottom: '1rem',
-            transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem',
+            padding: '0.9rem 0.25rem',
+            borderBottom: '1px solid var(--surface-border)',
+            textDecoration: 'none',
+            transition: 'opacity 0.15s ease',
           }}
           onMouseOver={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+            e.currentTarget.style.opacity = '0.78';
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+            e.currentTarget.style.opacity = '1';
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ padding: '0.5rem', background: 'var(--ci-primary-light)', borderRadius: '8px', color: 'var(--ci-primary)' }}>
-              <BookOpen size={20} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <span style={{
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                color: '#b91c1c',
+                border: '1px solid rgba(185, 28, 28, 0.25)',
+                borderRadius: '3px',
+                padding: '0.08rem 0.35rem',
+                letterSpacing: '0.03em',
+                lineHeight: 1.3,
+              }}>
+                PDF
+              </span>
+              <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                {title}
+              </span>
             </div>
-            <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>{title}</h3>
+            {desc && (
+              <div style={{ marginTop: '0.2rem', color: 'var(--text-secondary)', fontSize: '0.8rem', fontFamily: 'monospace' }}>
+                {desc}
+              </div>
+            )}
           </div>
-          {desc && <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.4' }}>{desc}</p>}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--ci-primary)', fontWeight: '600', fontSize: '0.9rem', marginTop: '0.5rem' }}>
-            <FileDown size={16} /> PDF 다운로드
-          </div>
+          <span style={{
+            flexShrink: 0,
+            padding: '0.4rem 0.75rem',
+            border: '1px solid var(--surface-border)',
+            borderRadius: '6px',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            color: 'var(--text-primary)',
+            background: 'var(--ci-white)',
+            whiteSpace: 'nowrap',
+          }}>
+            다운로드 ↓
+          </span>
         </a>
       );
     }
@@ -357,7 +409,7 @@ function GuideContent({ activePage, setActivePage }) {
   if (!guide || isMarkdownMissing) {
     return (
       <div className="guide-error-container">
-        <h2 className="guide-error-title">해당 마법서를 찾을 수 없습니다 😢</h2>
+        <h2 className="guide-error-title">해당 가이드를 찾을 수 없습니다</h2>
         <p className="guide-error-desc">요청하신 가이드가 존재하지 않거나 준비 중입니다.<br/>문제가 지속되면 카카오톡 채널로 문의해 주세요.</p>
         <div className="guide-error-actions">
           <button onClick={() => setActivePage(null)} className="btn-error-action btn-error-home">
@@ -489,11 +541,13 @@ function GuideContent({ activePage, setActivePage }) {
     <div style={{ paddingBottom: '4rem', paddingTop: '1rem' }}>
       {topActionsElement}
       <div className="glass-panel guide-panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-          <div style={{ background: 'var(--ci-primary-light)', color: 'var(--ci-primary)', padding: '0.75rem', borderRadius: '12px' }}>
-            {guide.icon}
-          </div>
-          <h2 style={{ fontSize: '1.35rem', color: 'var(--text-primary)', margin: 0, fontWeight: 600 }}>{guide.title}</h2>
+        <div style={{ paddingBottom: '0.9rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--surface-border)' }}>
+          {(guide.categoryTitle || guide.subCategoryTitle) && (
+            <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', letterSpacing: '0.02em', marginBottom: '0.25rem' }}>
+              {[guide.categoryTitle, guide.subCategoryTitle].filter(Boolean).join(' · ')}
+            </div>
+          )}
+          <h2 style={{ fontSize: '1.35rem', color: 'var(--text-primary)', margin: 0, fontWeight: 700, letterSpacing: '-0.01em' }}>{guide.title}</h2>
         </div>
 
         {guide.markdownFile ? (
