@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-31] 설명서 연도 드롭다운, 소음 오디오 플레이어, 법규 카드 및 FAQ 시트 직접 정리
+
+- **설명서 다운로드 연도 분리 (`src/components/ManualDownloadsGuide.jsx`, `downloads.md`, `GuideContent.jsx`)**: 최상단 연도 섹션만 `최신`으로 즉시 노출하고, 이전 연도는 `과거 설명서 다운로드` 드롭다운 + `다운로드 ↓` 버튼으로 선택하도록 개편했습니다.
+- **소음 레퍼런스 컴팩트 오디오 플레이어 (`src/components/AudioReferencePlayer.jsx`, `GuideContent.jsx`)**: `.mp3`/`.wav`/`.m4a`/`.aac`/`.flac` 단일 링크 및 ```` ```audio ```` 멀티 음원 블록(2~4개 버전 버튼 / 5개 이상 드롭다운)을 지원합니다. `preload="none"` 자동재생 금지, 타 플레이어 재생 시 자동 정지 처리.
+- **전기자전거 관련 법규 타이포그래피 카드 (`src/data/markdown/general-guide/drive-mode.md`, `src/index.css`)**: `PAS 전용` vs `PAS/스로틀 겸용(PM)` 2단 비교 카드와 핵심 키워드/배지(`면허 필수`, `법적 의무`)로 압축했습니다.
+- **FAQ 두괄식 `[결론]` 문법 & 시트 단일 원본 복원 (`src/components/FaqBoard.jsx`)**: 임시 하드코딩했던 `warrantyPolicyMd` import를 제거해 Google Sheets `FAQ` 탭을 다시 단일 원본으로 복원하고, `[결론] ...` 한 줄 강조 문법을 추가했습니다.
+- **Google Sheets `FAQ` 탭 직접 업데이트 (`1OkAfl4ogHo5mjpzvebYgTzC1IKnK3erKK0meN45ySfA`)**: `FAQ-001`, `FAQ-004`(본문 보증기간 카드 동일화), `FAQ-006`/`007`/`016`/`025`/`046`/`047`(`결론` 두괄식 및 HTML/이모지 제거), `FAQ-044`/`051`(원문자·이모지 정리) 총 10건 반영.
+
+---
+
 ## [2026-12-30] 점검·교체 주기 3탭 인터랙티브 뷰 및 FAQ 컴팩트 Alert UX 개선
 
 - **점검·교체 주기 3탭 가이드 (`src/components/MaintenanceCycleGuide.jsx`, `GuideContent.jsx`, `src/index.css`)**: `주행거리별` / `부품 그룹별` / `수명 막대표`(전체 14개 부품) 3가지 보기 탭을 제공해 사용자가 원하는 방식으로 점검·교체 주기를 확인할 수 있도록 개편했습니다.

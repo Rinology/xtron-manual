@@ -1,35 +1,64 @@
+구동 방식에 따라 법적 지위와 의무 사항이 다릅니다. 주행 전 본인 자전거의 출고 방식을 확인하세요.
 
+#### 구동 방식별 법규 비교
 
-> **주행 전 확인 사항** <br/>
-> 전기자전거는 **PAS 전용** 혹은 **PAS/스로틀 겸용** 방식으로 출고되고 있습니다.<br/>
-일부 모델은 PAS/스로틀 겸용 방식으로만 사용할 수 있으니, 안전을 위해 주행 전 반드시 본인 자전거의 구동 방식을 확인하시기 바랍니다.
+<div class="law-grid-a">
+  <div class="law-card-a">
+    <div class="law-card-a-head">
+      <span class="law-card-a-title">PAS 전용</span>
+      <span class="law-badge law-badge-normal">일반 자전거</span>
+    </div>
+    <div class="law-card-a-body">
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">면허</span>
+        <span class="law-card-a-val">불필요 (13세↑)</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">헬멧</span>
+        <span class="law-card-a-val">착용 권장</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">자전거도로</span>
+        <span class="law-card-a-val">이용 가능</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">보험</span>
+        <span class="law-card-a-val">자전거 · 일상배상</span>
+      </div>
+    </div>
+  </div>
 
----
+  <div class="law-card-a">
+    <div class="law-card-a-head law-card-a-head-pm">
+      <span class="law-card-a-title">PAS · 스로틀 겸용</span>
+      <span class="law-badge law-badge-pm-inv">PM</span>
+    </div>
+    <div class="law-card-a-body">
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">면허</span>
+        <span class="law-card-a-val law-value-alert">면허 필수 (원동기↑)</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">헬멧</span>
+        <span class="law-card-a-val law-value-alert">법적 의무 (미착용 처벌)</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">자전거도로</span>
+        <span class="law-card-a-val">이용 가능</span>
+      </div>
+      <div class="law-card-a-row">
+        <span class="law-card-a-label">보험</span>
+        <span class="law-card-a-val">PM 전용 보험 (선택)</span>
+      </div>
+    </div>
+  </div>
+</div>
 
-#### 1. 구동 방식별 법적 지위 및 규정 비교
-
-안전하고 합법적인 주행을 위해 각 구동 방식에 따른 관련 법규를 반드시 확인하세요.
-
-| 구분 | PAS 전용 방식 | PAS / 스로틀 겸용 방식 |
-| :--- | :--- | :--- |
-| **법적 지위** | 일반 '자전거' | **개인형 이동장치 (PM)** |
-| **면허 필요 여부** | 별도 면허 불필요 (단, 13세 미만 이용 불가) | **원동기 장치 자전거 면허 이상 소지 필수** |
-| **자전거도로 이용** | 이용 가능 | 이용 가능 |
-| **헬멧 착용** | 안전을 위해 착용 권장 | **착용 법적 의무 (미착용 시 처벌 대상)** |
-| **적용 보험** | 일상생활 배상책임 보험 및 자전거 보험 | PM 전용 보험 (개별 가입 필요)* |
-
-> *\* PM 전용 보험 가입은 구매자가 보험사로 직접 문의해야 합니다. (단, 자동차 보험과 같이 보험 가입의무의 강제성을 띠고 있지는 않습니다.)*
-
----
-
-#### 2. 공통 안내 및 주의 사항
 > [!WARNING]
-PAS 전용 방식과 PAS/스로틀 겸용 방식은 기체의 **법적 지위가 완전히 다릅니다.**
-<br>따라서 'PAS 전용' 제품에 **스로틀을 임의로 장착**하거나, 반대로 '겸용' 제품의 **스로틀을 임의로 제거**하는 행위
-<br>모두 불법 개조 및 용도 변경에 해당할 소지가 있습니다. 안전과 합법적인 운행을 위해 반드시 최초 출고된 구동 방식 그대로 사용하시기 바랍니다.
-
+> **임의 개조 금지**: PAS 전용에 스로틀을 장착하거나 겸용에서 스로틀을 제거하는 행위는 불법 개조에 해당합니다. 반드시 출고된 방식 그대로 사용하세요.
 
 > [!CAUTION]
-> 고령자가 이용하는 경우에는 안전사고 예방을 위해 **반드시 보호자가 먼저 설명서를 읽고 올바른 사용법을 지도**해 주시기 바랍니다.
+> 고령자 이용 시에는 반드시 보호자가 먼저 설명서를 읽고 안전하게 지도해 주세요.
 
-* **법규 적용 기준일:** 위 내용은 **2026년 7월 기준**으로 작성되었으며, 추후 도로교통법 등 관련 법규 개정에 따라 내용이 변동될 수 있습니다.
+> [!NOTE]
+> 위 내용은 **2026년 7월 기준**이며 도로교통법 개정에 따라 변동될 수 있습니다.

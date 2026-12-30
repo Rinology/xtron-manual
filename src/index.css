@@ -1293,6 +1293,436 @@ mark {
   }
 }
 
+/* Law Comparison Badges (drive-mode.md) */
+.law-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.law-badge-normal {
+  background: #f1f5f9;
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border, #e2e8f0);
+}
+
+.law-badge-pm {
+  background: var(--ci-primary, #2f6286);
+  color: #ffffff;
+}
+
+.law-value-alert {
+  color: #b91c1c !important;
+}
+
+/* Law Header-Contrast Cards (drive-mode.md - Style A) */
+.law-grid-a {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.law-card-a {
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ci-white, #ffffff);
+}
+
+.law-card-a-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--surface-border, #e2e8f0);
+  color: var(--text-primary);
+}
+
+.law-card-a-head-pm {
+  background: var(--ci-primary, #2f6286);
+  border-bottom-color: var(--ci-primary, #2f6286);
+  color: #ffffff;
+}
+
+.law-card-a-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.law-badge-pm-inv {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.law-card-a-body {
+  padding: 0 14px;
+}
+
+.law-card-a-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-border, #e2e8f0);
+  font-size: 0.85rem;
+}
+
+.law-card-a-row:last-child {
+  border-bottom: none;
+}
+
+.law-card-a-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.law-card-a-val {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .law-grid-a {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FAQ Leading Conclusion Callout ([결론] ...) */
+.faq-conclusion {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  margin: 0 0 0.9rem 0;
+  border: 1px solid rgba(47, 98, 134, 0.2);
+  border-left: 4px solid var(--ci-primary, #2f6286);
+  background: rgba(47, 98, 134, 0.08);
+  border-radius: 0 6px 6px 0;
+}
+
+.faq-conclusion-badge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--ci-primary, #2f6286);
+  padding: 3px 7px;
+  border-radius: 4px;
+  line-height: 1.25;
+}
+
+.faq-conclusion-text {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+/* Manual Downloads Guide (Latest + Archive Dropdown) */
+.dl-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dl-intro {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.dl-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1.5px solid var(--text-primary);
+}
+
+.dl-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dl-badge-latest {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--ci-primary, #2f6286);
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+
+.dl-badge-pdf {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.dl-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 0.25rem;
+  border-bottom: 1px solid var(--surface-border, #e2e8f0);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.dl-row:hover {
+  opacity: 0.78;
+}
+
+.dl-row-info {
+  min-width: 0;
+}
+
+.dl-row-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dl-row-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dl-row-desc {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+.dl-btn-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--ci-white, #ffffff);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dl-btn-download:hover {
+  background: #f1f5f9;
+}
+
+.dl-archive {
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.95rem 1rem;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dl-archive-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dl-archive-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dl-archive-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: #ffffff;
+  border: 1px solid var(--surface-border, #e2e8f0);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.dl-archive-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.dl-select {
+  flex: 1;
+  min-width: 190px;
+  padding: 0.46rem 0.7rem;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dl-archive-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+/* Compact Noise Reference Audio Player */
+.ar-player {
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 0.75rem 0.9rem;
+  margin: 0.85rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ar-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: #ffffff;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.ar-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ar-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ar-version-btn {
+  appearance: none;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ar-version-btn-active {
+  background: var(--text-primary);
+  color: #ffffff;
+  border-color: var(--text-primary);
+}
+
+.ar-select-wrap {
+  width: 100%;
+}
+
+.ar-select {
+  width: 100%;
+  max-width: 340px;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ar-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 6px;
+  background: var(--ci-primary, #2f6286);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ar-play-btn:hover {
+  opacity: 0.9;
+}
+
+.ar-progress {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--ci-primary, #2f6286);
+  cursor: pointer;
+}
+
+.ar-time {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-family: monospace;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ar-error {
+  font-size: 0.76rem;
+  color: #b91c1c;
+}
+
 /* Custom Thin Scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;

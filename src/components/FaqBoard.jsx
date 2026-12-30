@@ -12,6 +12,14 @@ import { useGuides } from '../context/GuideContext';
 import VideoPlayer from './VideoPlayer';
 import warrantyPolicyMd from '../data/markdown/basic/warranty-policy.md?raw';
 
+const extractWarrantyGridBlock = (md) => {
+  const match = (md || '').match(/<div class="warranty-grid">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/);
+  return match ? match[0] : '';
+};
+
+const WARRANTY_CARD_BLOCK = extractWarrantyGridBlock(warrantyPolicyMd);
+const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
+
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeRaw];
 
@@ -83,6 +91,18 @@ const preprocessFaqAnswer = (rawText, isMobile = false) => {
   if (!rawText || typeof rawText !== 'string') return '';
 
   let processed = rawText.replace(/\r\n/g, '\n');
+
+  // 0. [결론] 한 줄 두괄식 핵심 결론 강조 박스 변환
+  processed = processed.replace(
+    /(?:^|\n)[ \t]*\[결론\][ \t]*(.+?)(?=[ \t]*(?:\n|$))/g,
+    (_, conclusion) => `\n\n<div class="faq-conclusion"><span class="faq-conclusion-badge">핵심</span><span class="faq-conclusion-text">${conclusion.trim()}</span></div>\n\n`
+  );
+
+  // 0-1. [보증카드] / [정품등록버튼] 단축 태그 (시트 내 HTML 없이 본문 보증카드 동일 렌더링)
+  if (WARRANTY_CARD_BLOCK) {
+    processed = processed.replace(/^[ \t]*\[보증카드\][ \t]*$/gm, `\n\n${WARRANTY_CARD_BLOCK}\n\n`);
+  }
+  processed = processed.replace(/\[정품등록버튼\]/g, WARRANTY_REGISTER_BTN);
 
   // 1. [표] ... [/표] 블록 변환 (대괄호 필수: 일반 텍스트 내 '표' 단어와의 오작동 방지)
   processed = processed.replace(
@@ -1131,7 +1151,7 @@ function FaqBoard({ activePage, setActivePage }) {
                               rehypePlugins={REHYPE_PLUGINS}
                               components={MarkdownComponents}
                             >
-                              {item.id === 'FAQ-004' ? warrantyPolicyMd : preprocessFaqAnswer(item.answer, isMobile)}
+                              {preprocessFaqAnswer(item.answer, isMobile)}
                             </ReactMarkdown>
                           </div>
 

@@ -8,8 +8,10 @@ import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
 import { sanitizeUrl } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
+import AudioReferencePlayer from './AudioReferencePlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
 import MaintenanceCycleGuide from './MaintenanceCycleGuide';
+import ManualDownloadsGuide from './ManualDownloadsGuide';
 import ResolutionFooter from './ResolutionFooter';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
@@ -82,6 +84,11 @@ const resolveMediaUrl = (src) => {
 // Helper to detect video file extensions (MP4, WebM, MOV, OGG)
 const isVideoUrl = (url) => {
   return /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(url || '');
+};
+
+// Helper to detect audio file extensions (MP3, WAV, M4A, AAC, FLAC, OGG)
+const isAudioUrl = (url) => {
+  return /\.(mp3|wav|m4a|aac|flac)(\?.*)?$/i.test(url || '');
 };
 
 // Load all markdown files synchronously at build time to prevent flash of empty content on menu switch
@@ -204,6 +211,20 @@ const MarkdownComponents = {
     if (!inline && match && match[1] === 'mermaid') {
       return <MermaidChart chart={String(children).replace(/\n$/, '')} />;
     }
+    if (!inline && match && match[1] === 'audio') {
+      const tracks = String(children)
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          if (line.includes('|')) {
+            const parts = line.split('|');
+            return { label: parts[0].trim(), src: resolveMediaUrl(parts.slice(1).join('|').trim()) };
+          }
+          return { label: `버전 ${idx + 1}`, src: resolveMediaUrl(line) };
+        });
+      return <AudioReferencePlayer tracks={tracks} />;
+    }
     const codeText = String(children).trim();
     if (!className && (codeText === '점검' || codeText === '교체')) {
       return renderStatusBadge(codeText);
@@ -320,6 +341,14 @@ const MarkdownComponents = {
       );
     }
 
+    if (isAudioUrl(fullSrc)) {
+      return (
+        <AudioReferencePlayer
+          tracks={[{ label: alt || '소음 레퍼런스', src: fullSrc }]}
+        />
+      );
+    }
+
     if (fullSrc.includes('placehold.co')) {
       return (
         <div
@@ -400,9 +429,10 @@ function GuideContent({ activePage, setActivePage }) {
   const markdownContent = matchedModuleKey ? (markdownModules[matchedModuleKey] || '') : '';
   const isInteractiveLcd = guide?.id === 'lcd-interactive-test';
   const isMaintenanceCycle = guide?.id === 'maintenance-cycle' || cleanFile.endsWith('maintenance-cycle.md');
+  const isDownloadsGuide = guide?.id === 'downloads' || cleanFile.endsWith('downloads.md');
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
-    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle);
+    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isDownloadsGuide);
 
   const renderedMarkdown = useMemo(() => {
     if (!markdownContent) return null;
@@ -563,6 +593,8 @@ function GuideContent({ activePage, setActivePage }) {
 
         {isMaintenanceCycle ? (
           <MaintenanceCycleGuide />
+        ) : isDownloadsGuide ? (
+          <ManualDownloadsGuide markdown={markdownContent} />
         ) : guide.markdownFile ? (
           <div className="markdown-body">
             {renderedMarkdown}
