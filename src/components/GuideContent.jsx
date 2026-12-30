@@ -9,6 +9,7 @@ import mermaid from 'mermaid';
 import { sanitizeUrl } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
+import MaintenanceCycleGuide from './MaintenanceCycleGuide';
 import ResolutionFooter from './ResolutionFooter';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
@@ -156,7 +157,7 @@ const MarkdownComponents = {
       if (type === 'note') {
         title = '안내'; color = '#0969da'; bg = 'rgba(9, 105, 218, 0.04)'; borderColor = '#0969da';
       } else if (type === 'tip') {
-        title = '팁'; color = 'var(--text-primary)'; bg = 'rgba(15, 23, 42, 0.03)'; borderColor = 'var(--text-secondary)';
+        title = '팁'; color = '#15803d'; bg = 'rgba(22, 163, 74, 0.06)'; borderColor = '#16a34a';
       } else if (type === 'important') {
         title = '중요'; color = '#6e40c9'; bg = 'rgba(110, 64, 201, 0.04)'; borderColor = '#6e40c9';
       } else if (type === 'warning') {
@@ -398,9 +399,10 @@ function GuideContent({ activePage, setActivePage }) {
 
   const markdownContent = matchedModuleKey ? (markdownModules[matchedModuleKey] || '') : '';
   const isInteractiveLcd = guide?.id === 'lcd-interactive-test';
+  const isMaintenanceCycle = guide?.id === 'maintenance-cycle' || cleanFile.endsWith('maintenance-cycle.md');
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
-    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd);
+    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle);
 
   const renderedMarkdown = useMemo(() => {
     if (!markdownContent) return null;
@@ -559,7 +561,9 @@ function GuideContent({ activePage, setActivePage }) {
           <h2 style={{ fontSize: '1.35rem', color: 'var(--text-primary)', margin: 0, fontWeight: 700, letterSpacing: '-0.01em' }}>{guide.title}</h2>
         </div>
 
-        {guide.markdownFile ? (
+        {isMaintenanceCycle ? (
+          <MaintenanceCycleGuide />
+        ) : guide.markdownFile ? (
           <div className="markdown-body">
             {renderedMarkdown}
           </div>

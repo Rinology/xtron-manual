@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-30] 점검·교체 주기 3탭 인터랙티브 뷰 및 FAQ 컴팩트 Alert UX 개선
+
+- **점검·교체 주기 3탭 가이드 (`src/components/MaintenanceCycleGuide.jsx`, `GuideContent.jsx`, `src/index.css`)**: `주행거리별` / `부품 그룹별` / `수명 막대표`(전체 14개 부품) 3가지 보기 탭을 제공해 사용자가 원하는 방식으로 점검·교체 주기를 확인할 수 있도록 개편했습니다.
+- **FAQ 컴팩트 Alert & 미니멀 UI (`src/components/FaqBoard.jsx`, `src/index.css`)**: Alert 아이콘·영문 헤더를 제거하고 좌측 2px 컬러 라인 + 한글 라벨(`안내`/`팁`/`중요`/`주의`/`위험`) + `0.83rem` 컴팩트 인라인 스타일로 축소해 본문보다 경고 영역이 커지던 문제를 해결했습니다. 질문 행의 반복 전구 아이콘을 제거하고 PDF 다운로드 링크를 `PDF` 배지 + `다운로드 ↓` 행으로 통일했습니다.
+- **에이전트 규칙 업데이트 (`.agents/AGENTS.md`)**: FAQ 컴팩트 Alert 기준을 추가했습니다.
+
+---
+
 ## [2026-12-30] 전체 가이드 114개 제목·폰트 위계 통일 및 에이전트 규칙 업데이트
 
 - **중복 페이지 제목 제거 (10개)**: 본문 첫 줄에 중복 노출되던 `#`/`###` 제목을 제거했습니다 (`maintenance-cycle.md`, `warranty-policy.md`, `downloads.md`, `release_checklist.md`, `battery-ktx-4pin/6pin.md`, `battery-seatpost.md`, `keybox-replacement.md`, `lcd-display-replacement.md`, `suntour-seatpost.md`).

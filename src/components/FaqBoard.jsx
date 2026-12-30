@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HelpCircle, Search, ChevronDown, ChevronUp, ChevronRight, ChevronLeft, ExternalLink,
-  Link as LinkIcon, Check, Info, Lightbulb, AlertTriangle,
-  ShieldAlert, MessageCircle, BookOpen, FileDown, X
+  Link as LinkIcon, Check, BookOpen, X
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -11,6 +10,7 @@ import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
 import { useGuides } from '../context/GuideContext';
 import VideoPlayer from './VideoPlayer';
+import warrantyPolicyMd from '../data/markdown/basic/warranty-policy.md?raw';
 
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeRaw];
@@ -274,9 +274,8 @@ const MarkdownComponents = {
   blockquote: ({ node, children, ...props }) => {
     let type = null;
     let title = '';
-    let Icon = Info;
     let color = 'var(--text-secondary)';
-    let bg = 'rgba(0,0,0,0.05)';
+    let bg = 'rgba(0,0,0,0.03)';
     let borderColor = 'var(--surface-border)';
 
     const getAllText = (n) => {
@@ -291,46 +290,55 @@ const MarkdownComponents = {
     if (match) {
       type = match[1].toLowerCase();
       if (type === 'note') {
-        title = 'Note'; Icon = Info; color = '#0969da'; bg = 'rgba(9, 105, 218, 0.05)'; borderColor = '#0969da';
+        title = '안내'; color = '#0969da'; bg = 'rgba(9, 105, 218, 0.04)'; borderColor = '#0969da';
       } else if (type === 'tip') {
-        title = 'Tip'; Icon = Lightbulb; color = '#1a7f37'; bg = 'rgba(26, 127, 55, 0.05)'; borderColor = '#1a7f37';
+        title = '팁'; color = '#15803d'; bg = 'rgba(22, 163, 74, 0.06)'; borderColor = '#16a34a';
       } else if (type === 'important') {
-        title = 'Important'; Icon = MessageCircle; color = '#8250df'; bg = 'rgba(130, 80, 223, 0.05)'; borderColor = '#8250df';
+        title = '중요'; color = '#6e40c9'; bg = 'rgba(110, 64, 201, 0.04)'; borderColor = '#6e40c9';
       } else if (type === 'warning') {
-        title = 'Warning'; Icon = AlertTriangle; color = '#9a6700'; bg = 'rgba(154, 103, 0, 0.05)'; borderColor = '#9a6700';
+        title = '주의'; color = '#9a6700'; bg = 'rgba(154, 103, 0, 0.04)'; borderColor = '#9a6700';
       } else if (type === 'caution') {
-        title = 'Caution'; Icon = ShieldAlert; color = '#d1242f'; bg = 'rgba(209, 36, 47, 0.05)'; borderColor = '#d1242f';
+        title = '위험'; color = '#d1242f'; bg = 'rgba(209, 36, 47, 0.04)'; borderColor = '#d1242f';
       }
     }
 
     if (type) {
       return (
-        <div style={{
-          borderLeft: `4px solid ${borderColor}`,
-          padding: '0.85rem 1.25rem',
-          margin: '1rem 0',
-          backgroundColor: bg,
-          borderRadius: '0 8px 8px 0',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color, fontWeight: 'bold', marginBottom: '0.35rem' }}>
-            <Icon size={17} />
-            <span>{title}</span>
-          </div>
-          <div style={{ color: 'var(--text-secondary)' }}>
-            {children}
-          </div>
+        <div
+          className="faq-alert-content"
+          style={{
+            borderLeft: `2px solid ${borderColor}`,
+            padding: '0.5rem 0.8rem',
+            margin: '0.65rem 0',
+            backgroundColor: bg,
+            borderRadius: '0 4px 4px 0',
+            fontSize: '0.83rem',
+            lineHeight: 1.55,
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <span style={{ color, fontWeight: 700, fontSize: '0.78rem', marginRight: '0.45rem' }}>
+            {title}
+          </span>
+          {children}
         </div>
       );
     }
 
     return (
-      <blockquote style={{
-        background: 'rgba(47, 98, 134, 0.05)',
-        borderLeft: '4px solid var(--ci-primary)',
-        padding: '0.85rem 1.25rem',
-        margin: '1rem 0',
-        borderRadius: '0 var(--radius-md) var(--radius-md) 0'
-      }} {...props}>
+      <blockquote
+        className="faq-alert-content"
+        style={{
+          background: 'rgba(47, 98, 134, 0.04)',
+          borderLeft: '2px solid var(--ci-primary)',
+          padding: '0.5rem 0.8rem',
+          margin: '0.65rem 0',
+          borderRadius: '0 4px 4px 0',
+          fontSize: '0.83rem',
+          lineHeight: 1.55,
+        }}
+        {...props}
+      >
         {children}
       </blockquote>
     );
@@ -448,13 +456,46 @@ const MarkdownComponents = {
           rel="noopener noreferrer"
           download
           style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-            background: 'var(--ci-primary-light)', color: 'var(--ci-primary)',
-            padding: '0.6rem 1rem', borderRadius: '8px', textDecoration: 'none',
-            fontWeight: 600, fontSize: '0.9rem', marginTop: '0.5rem'
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            padding: '0.65rem 0.25rem',
+            borderBottom: '1px solid var(--surface-border)',
+            textDecoration: 'none',
+            marginTop: '0.4rem',
           }}
         >
-          <FileDown size={16} /> {children}
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+            <span style={{
+              fontSize: '0.68rem',
+              fontWeight: 700,
+              color: '#b91c1c',
+              border: '1px solid rgba(185, 28, 28, 0.25)',
+              borderRadius: '3px',
+              padding: '0.06rem 0.32rem',
+              lineHeight: 1.3,
+              flexShrink: 0,
+            }}>
+              PDF
+            </span>
+            <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+              {children}
+            </span>
+          </span>
+          <span style={{
+            flexShrink: 0,
+            padding: '0.3rem 0.6rem',
+            border: '1px solid var(--surface-border)',
+            borderRadius: '6px',
+            fontSize: '0.76rem',
+            fontWeight: 600,
+            color: 'var(--text-primary)',
+            background: 'var(--ci-white)',
+            whiteSpace: 'nowrap',
+          }}>
+            다운로드 ↓
+          </span>
         </a>
       );
     }
@@ -961,7 +1002,7 @@ function FaqBoard({ activePage, setActivePage }) {
         {filteredFaqs.length === 0 ? (
           <div style={{ padding: '4rem 2rem', textAlign: 'center', color: 'var(--text-secondary)', background: 'var(--bg-color)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--surface-border)' }}>
             <p style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-              {faqItems.length === 0 ? '등록된 FAQ 항목이 아직 없습니다.' : '검색 조건에 맞는 질문이 없습니다 😢'}
+              {faqItems.length === 0 ? '등록된 FAQ 항목이 아직 없습니다.' : '검색 조건에 맞는 질문이 없습니다.'}
             </p>
             <p style={{ fontSize: '0.9rem', margin: 0 }}>
               {faqItems.length === 0
@@ -1038,11 +1079,6 @@ function FaqBoard({ activePage, setActivePage }) {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', flex: 1 }}>
-                      {/* Pinned 녹색 전구 아이콘 */}
-                      {item.pinned && (
-                        <Lightbulb size={17} color="var(--ci-secondary)" style={{ flexShrink: 0 }} />
-                      )}
-
                       {/* 카테고리 태그 */}
                       {item.category && (
                         <span style={{
@@ -1095,7 +1131,7 @@ function FaqBoard({ activePage, setActivePage }) {
                               rehypePlugins={REHYPE_PLUGINS}
                               components={MarkdownComponents}
                             >
-                              {preprocessFaqAnswer(item.answer, isMobile)}
+                              {item.id === 'FAQ-004' ? warrantyPolicyMd : preprocessFaqAnswer(item.answer, isMobile)}
                             </ReactMarkdown>
                           </div>
 
