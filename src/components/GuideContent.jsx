@@ -99,9 +99,9 @@ const renderStatusBadge = (label) => {
       borderRadius: '4px',
       fontSize: '0.75rem',
       fontWeight: 600,
-      background: isReplace ? 'rgba(220, 38, 38, 0.10)' : 'rgba(234, 88, 12, 0.10)',
-      color: isReplace ? '#b91c1c' : '#c2410c',
-      border: isReplace ? '1px solid rgba(220, 38, 38, 0.24)' : '1px solid rgba(234, 88, 12, 0.24)',
+      background: isReplace ? '#dc2626' : '#fff7ed',
+      color: isReplace ? '#ffffff' : '#c2410c',
+      border: isReplace ? '1px solid #dc2626' : '1px solid #fdba74',
       lineHeight: 1.3,
       fontFamily: 'inherit',
     }}>

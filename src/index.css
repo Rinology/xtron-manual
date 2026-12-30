@@ -757,6 +757,122 @@ mark {
   background-color: #e2e8f0 !important;
 }
 
+.md-btn-primary {
+  background-color: var(--ci-primary, #2f6286) !important;
+  color: #ffffff !important;
+  border-color: var(--ci-primary, #2f6286) !important;
+  font-weight: 600 !important;
+}
+
+.md-btn-primary:hover {
+  background-color: var(--ci-primary, #2f6286) !important;
+  opacity: 0.9;
+}
+
+.md-btn-inline {
+  display: inline-flex;
+  width: auto;
+  flex: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* Warranty Policy Typographic Comparison Cards */
+.warranty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.warranty-card {
+  background: var(--ci-white, #ffffff);
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 18px 16px;
+}
+
+.warranty-card-featured {
+  border: 1.5px solid var(--ci-primary, #2f6286);
+  background: #f8fafc;
+}
+
+.warranty-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--surface-border, #e2e8f0);
+}
+
+.warranty-period-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.warranty-badge-current {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--ci-primary, #2f6286);
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.warranty-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-border, #e2e8f0);
+}
+
+.warranty-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.warranty-part {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.warranty-value-wrap {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.warranty-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.warranty-card-featured .warranty-value-highlight {
+  color: var(--ci-primary, #2f6286);
+}
+
+.warranty-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .warranty-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Custom Thin Scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
