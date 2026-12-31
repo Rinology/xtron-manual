@@ -14,6 +14,7 @@ import MaintenanceCycleGuide from './MaintenanceCycleGuide';
 import ManualDownloadsGuide from './ManualDownloadsGuide';
 import WarrantyPolicyGuide from './WarrantyPolicyGuide';
 import BatteryChargingVisual from './BatteryChargingVisual';
+import ExpandableTable from './ExpandableTable';
 import ResolutionFooter from './ResolutionFooter';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
@@ -234,9 +235,9 @@ const MarkdownComponents = {
     return <code className={className} style={inline ? { background: 'rgba(0,0,0,0.05)', padding: '0.2rem 0.4rem', borderRadius: '4px', color: '#d1242f', fontFamily: 'monospace' } : {}} {...props}>{children}</code>;
   },
   table: ({node, children, ...props}) => (
-    <div className="markdown-table-wrapper">
-      <table {...props}>{children}</table>
-    </div>
+    <ExpandableTable wrapperClassName="markdown-table-wrapper" tableProps={props}>
+      {children}
+    </ExpandableTable>
   ),
   td: ({node, children, ...props}) => {
     const raw = typeof children === 'string'
@@ -538,12 +539,12 @@ function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
         <button
           type="button"
           onClick={() => onOpenFeedback(`${guide.id} (${guide.title.replace(/^ㄴ\s*/, '')})`)}
-          title="이 가이드에 의견 보내기"
-          style={actionBtnStyle}
+          title="이 가이드 개선 제안"
+          style={{ ...actionBtnStyle, whiteSpace: 'nowrap' }}
           onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
           onMouseLeave={e => { e.currentTarget.style.background = 'var(--ci-white)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
         >
-          <MessageSquarePlus size={14} color="var(--ci-primary)" /> 의견 보내기
+          <MessageSquarePlus size={14} color="var(--ci-primary)" /> 개선 제안
         </button>
       )}
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function Footer({ activePage, onOpenFeedback }) {
+function Footer({ activePage }) {
   const [isAtBottom, setIsAtBottom] = useState(false);
 
   useEffect(() => {
@@ -29,25 +29,7 @@ function Footer({ activePage, onOpenFeedback }) {
     }}>
       <div style={{ pointerEvents: 'auto' }}>
         <p style={{ marginBottom: '0.25rem', fontWeight: 600, color: 'var(--text-primary)' }}>© 2026 XTRON. All rights reserved.</p>
-        <p style={{ opacity: 0.8, marginBottom: onOpenFeedback ? '0.45rem' : 0 }}>본 가이드는 엑스트론 공식 고객 지원용으로 가장 최신의 정보를 제공합니다.</p>
-        {onOpenFeedback && (
-          <button
-            type="button"
-            onClick={onOpenFeedback}
-            style={{
-              border: '1px solid var(--surface-border)',
-              background: '#ffffff',
-              color: 'var(--ci-primary)',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              padding: '0.32rem 0.75rem',
-              borderRadius: '999px',
-              cursor: 'pointer',
-            }}
-          >
-            가이드 의견 보내기
-          </button>
-        )}
+        <p style={{ opacity: 0.8 }}>본 가이드는 엑스트론 공식 고객 지원용으로 가장 최신의 정보를 제공합니다.</p>
       </div>
     </footer>
   );

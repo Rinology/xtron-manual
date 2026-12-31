@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, CheckCircle2, AlertCircle, ImagePlus } from 'lucide-react';
+import { X, Send, CheckCircle2, AlertCircle, ImagePlus, Loader2 } from 'lucide-react';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
 const CATEGORIES = [
@@ -120,6 +120,16 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
     return () => window.removeEventListener('keydown', handleEsc);
   });
 
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isSubmitting]);
+
   const resetForm = () => {
     setCategory(CATEGORIES[0]);
     setContent('');
@@ -132,6 +142,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
   };
 
   const handleClose = () => {
+    if (isSubmitting) return;
     if (submittedResult) {
       resetForm();
     } else {
@@ -278,6 +289,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
             transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
             style={{
+              position: 'relative',
               width: '100%',
               maxWidth: '500px',
               maxHeight: '90vh',
@@ -289,6 +301,74 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
               padding: '1.4rem',
             }}
           >
+            {/* 전송 중 오버레이 */}
+            <AnimatePresence>
+              {isSubmitting && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 20,
+                    background: 'rgba(255, 255, 255, 0.94)',
+                    backdropFilter: 'blur(2px)',
+                    borderRadius: 'inherit',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '2rem 1.5rem',
+                    textAlign: 'center',
+                  }}
+                >
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
+                    style={{ display: 'flex', marginBottom: '0.85rem' }}
+                  >
+                    <Loader2 size={34} color="var(--ci-primary)" />
+                  </motion.div>
+                  <div style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {images.length > 0
+                      ? '사진과 함께 의견을 전송하고 있습니다...'
+                      : '의견을 전송하고 있습니다...'}
+                  </div>
+                  <div
+                    style={{
+                      width: '200px',
+                      height: '5px',
+                      borderRadius: '999px',
+                      background: 'var(--surface-border)',
+                      overflow: 'hidden',
+                      position: 'relative',
+                      margin: '0.85rem 0',
+                    }}
+                  >
+                    <motion.div
+                      initial={{ x: '-100%' }}
+                      animate={{ x: '250%' }}
+                      transition={{ repeat: Infinity, duration: 1.25, ease: 'easeInOut' }}
+                      style={{
+                        width: '42%',
+                        height: '100%',
+                        borderRadius: '999px',
+                        background: 'var(--ci-primary)',
+                      }}
+                    />
+                  </div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <div>
+                      {images.length > 0 ? '약 2~5초 정도 소요됩니다.' : '약 2~3초 정도 소요됩니다.'}
+                    </div>
+                    <div>완료될 때까지 창을 닫지 마세요.</div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Header */}
             <div
               style={{
@@ -303,7 +383,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  가이드 의견 보내기
+                  가이드 개선 제안
                 </h3>
                 <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                   추가되면 좋을 내용, 이해하기 어려운 설명, 오타·오류를 자유롭게 남겨주세요.
@@ -312,12 +392,14 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
               <button
                 type="button"
                 onClick={handleClose}
+                disabled={isSubmitting}
                 aria-label="닫기"
                 style={{
                   border: 'none',
                   background: 'transparent',
                   color: 'var(--text-secondary)',
-                  cursor: 'pointer',
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                  opacity: isSubmitting ? 0.35 : 1,
                   padding: '0.2rem',
                   display: 'flex',
                 }}
@@ -332,26 +414,9 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                 <h4 style={{ margin: '0 0 0.4rem', fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   의견이 접수되었습니다
                 </h4>
-                <p style={{ margin: '0 0 0.9rem', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <p style={{ margin: '0 0 1.25rem', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   소중한 의견 감사합니다. 매뉴얼 개선에 참고하겠습니다.
                 </p>
-                {submittedResult.feedbackId && (
-                  <div
-                    style={{
-                      display: 'inline-block',
-                      padding: '0.35rem 0.8rem',
-                      borderRadius: '999px',
-                      background: 'var(--bg-color)',
-                      border: '1px solid var(--surface-border)',
-                      fontSize: '0.78rem',
-                      color: 'var(--text-secondary)',
-                      fontFamily: 'monospace',
-                      marginBottom: '1.25rem',
-                    }}
-                  >
-                    접수 번호: {submittedResult.feedbackId}
-                  </div>
-                )}
                 <div>
                   <button
                     type="button"
@@ -570,7 +635,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                     rel="noopener noreferrer"
                     style={{ color: 'var(--ci-primary)', fontWeight: 600, textDecoration: 'underline' }}
                   >
-                    카카오톡 상담
+                    공식 카카오톡 채널 상담
                   </a>
                   을 이용해 주세요.
                 </div>
@@ -598,6 +663,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                   <button
                     type="button"
                     onClick={handleClose}
+                    disabled={isSubmitting}
                     style={{
                       padding: '0.62rem 1.05rem',
                       borderRadius: 'var(--radius-sm, 8px)',
@@ -606,7 +672,8 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                       color: 'var(--text-secondary)',
                       fontSize: '0.86rem',
                       fontWeight: 600,
-                      cursor: 'pointer',
+                      cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                      opacity: isSubmitting ? 0.5 : 1,
                     }}
                   >
                     취소
@@ -630,7 +697,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                     }}
                   >
                     <Send size={14} />
-                    <span>{isSubmitting ? '전송 중...' : '의견 보내기'}</span>
+                    <span>{isSubmitting ? '전송 중...' : '개선 제안'}</span>
                   </button>
                 </div>
               </form>

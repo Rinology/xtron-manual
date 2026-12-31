@@ -11,6 +11,7 @@ import mermaid from 'mermaid';
 import { useGuides } from '../context/GuideContext';
 import { sanitizeUrl, sanitizeMediaSrc, escapeHtml, rehypeSafeHtml } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
+import ExpandableTable from './ExpandableTable';
 
 const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
 
@@ -394,21 +395,20 @@ const MarkdownComponents = {
     );
   },
   table: ({ node, children, ...props }) => (
-    <div
-      className="custom-scrollbar"
-      style={{
-        width: '100%',
-        overflowX: 'auto',
-        WebkitOverflowScrolling: 'touch',
+    <ExpandableTable
+      wrapperStyle={{
         margin: '1.25rem 0',
         borderRadius: '8px',
-        border: '1px solid var(--surface-border)'
+        border: '1px solid var(--surface-border)',
+        background: '#ffffff',
+      }}
+      tableProps={{
+        ...props,
+        style: { width: '100%', minWidth: '420px', borderCollapse: 'collapse', fontSize: '0.88rem' },
       }}
     >
-      <table style={{ width: '100%', minWidth: '440px', borderCollapse: 'collapse', fontSize: '0.86rem' }} {...props}>
-        {children}
-      </table>
-    </div>
+      {children}
+    </ExpandableTable>
   ),
   th: ({ node, ...props }) => (
     <th
@@ -1356,12 +1356,13 @@ function FaqBoard({ activePage, setActivePage, onOpenFeedback }) {
                                     fontWeight: 600,
                                     cursor: 'pointer',
                                     transition: 'all 0.2s',
-                                    flexShrink: 0
+                                    flexShrink: 0,
+                                    whiteSpace: 'nowrap'
                                   }}
-                                  title="이 질문에 의견 보내기"
+                                  title="이 질문 개선 제안"
                                 >
                                   <MessageSquarePlus size={13} />
-                                  의견 보내기
+                                  개선 제안
                                 </button>
                               )}
                               <button

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 
 const BATTERY_SPECS = {
   '48v': {
@@ -38,28 +37,22 @@ const BATTERY_SPECS = {
   },
 };
 
+const SLIDER_TICKS = ['방전', '25%', '50%', '75%', '완충 근접'];
+
 function formatChargeTime(hours) {
-  if (hours <= 0.6) return '약 30분 이내';
-  if (hours <= 1.0) return '약 30분 ~ 1시간';
-  const low = Math.floor(hours * 2) / 2;
-  const high = Math.ceil((hours + 0.15) * 2) / 2;
-  if (Math.abs(high - low) < 0.05) {
-    return `약 ${Number.isInteger(low) ? low : low.toFixed(1)}시간`;
-  }
-  const fmt = (n) => (Number.isInteger(n) ? `${n}` : n.toFixed(1));
-  return `약 ${fmt(low)} ~ ${fmt(high)}시간`;
+  if (hours <= 0.5) return '약 30분 이내';
+  const rounded = Math.round(hours * 2) / 2;
+  return `약 ${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}시간`;
 }
 
 export default function BatteryChargingVisual() {
   const [voltageKey, setVoltageKey] = useState('48v');
   const [capacity, setCapacity] = useState(BATTERY_SPECS['48v'].defaultCapacity);
   const [chargerAmp, setChargerAmp] = useState(BATTERY_SPECS['48v'].defaultCharger);
-  const [showCalc, setShowCalc] = useState(false);
   const [levelIdx, setLevelIdx] = useState(0);
 
   const spec = BATTERY_SPECS[voltageKey];
-  const activeLevelIdx = showCalc ? levelIdx : 0;
-  const level = spec.levels[activeLevelIdx] || spec.levels[0];
+  const level = spec.levels[levelIdx] || spec.levels[0];
 
   const handleVoltageChange = (nextKey) => {
     const nextSpec = BATTERY_SPECS[nextKey];
@@ -68,22 +61,13 @@ export default function BatteryChargingVisual() {
     setChargerAmp(nextSpec.defaultCharger);
   };
 
-  const handleToggleCalc = () => {
-    setShowCalc((prev) => {
-      if (prev) setLevelIdx(0);
-      return !prev;
-    });
-  };
-
   const estimatedHours = (capacity * level.remainRatio) / chargerAmp;
   const hourlyPercent = Math.round((chargerAmp / capacity) * 1000) / 10;
-  const maxScaleHours = estimatedHours > 10 ? 12 : 10;
-  const filledSegments = Math.max(1, Math.min(10, Math.round((estimatedHours / maxScaleHours) * 10)));
   const timeDisplay = formatChargeTime(estimatedHours);
 
   return (
     <div className="bc-wrap">
-      {/* 1단계: 상단 1줄 사양 선택 (타입 탭 2개 + 드롭다운) */}
+      {/* 상단 배터리 타입 탭 */}
       <div className="bc-top-bar">
         <div className="mc-tabs" role="tablist" aria-label="배터리 전압 및 형태 선택">
           {Object.values(BATTERY_SPECS).map((s) => {
@@ -102,136 +86,118 @@ export default function BatteryChargingVisual() {
             );
           })}
         </div>
-
-        <div className="bc-selects">
-          <label className="bc-select-wrap">
-            <span className="bc-select-label">용량</span>
-            <select
-              className="bc-select"
-              value={capacity}
-              onChange={(e) => setCapacity(Number(e.target.value))}
-            >
-              {spec.capacities.map((cap) => (
-                <option key={cap} value={cap}>
-                  {cap}Ah
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {spec.chargers.length > 1 ? (
-            <label className="bc-select-wrap">
-              <span className="bc-select-label">충전기</span>
-              <select
-                className="bc-select"
-                value={chargerAmp}
-                onChange={(e) => setChargerAmp(Number(e.target.value))}
-              >
-                {spec.chargers.map((amp) => (
-                  <option key={amp} value={amp}>
-                    {amp}A 충전기
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <span className="bc-fixed-chip">{spec.key} {spec.chargers[0]}A 기본</span>
-          )}
-        </div>
       </div>
 
-      {/* 중앙 통합 카드 (픽토그램 + 완충 시간 + 시간 게이지 + 펼침 슬라이더) */}
+      {/* 중앙 통합 카드 (픽토그램 + 옆 용량/충전기 드롭다운 + 결과 + 항상 펼쳐진 슬라이더) */}
       <div className="bc-main-card">
         <div className="bc-main-top">
           <div className="bc-picto-circle">
             <img src={spec.icon} alt="" className="bc-picto-img" />
           </div>
+
           <div className="bc-info">
+            <div className="bc-inline-selects">
+              <label className="bc-select-wrap">
+                <span className="bc-select-label">용량</span>
+                <select
+                  className="bc-select"
+                  value={capacity}
+                  onChange={(e) => setCapacity(Number(e.target.value))}
+                >
+                  {spec.capacities.map((cap) => (
+                    <option key={cap} value={cap}>
+                      {cap}Ah
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {spec.chargers.length > 1 ? (
+                <label className="bc-select-wrap">
+                  <span className="bc-select-label">충전기</span>
+                  <select
+                    className="bc-select"
+                    value={chargerAmp}
+                    onChange={(e) => setChargerAmp(Number(e.target.value))}
+                  >
+                    {spec.chargers.map((amp) => (
+                      <option key={amp} value={amp}>
+                        {amp}A 충전기
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <span className="bc-fixed-chip">{spec.key} {spec.chargers[0]}A 기본</span>
+              )}
+            </div>
+
             <div className="bc-label">
-              {showCalc
-                ? `${spec.hasLedBar ? level.label : `잔량 ${level.percentLabel}`} (${level.voltage}) 기준 예상 완충 시간`
-                : '완전 방전 기준 완충 시간'}
+              {spec.hasLedBar ? level.label : `잔량 ${level.percentLabel}`} ({level.voltage}) 기준 예상 완충 시간
             </div>
             <div className="bc-time-val">{timeDisplay}</div>
             <div className="bc-hourly">
-              {spec.key} {capacity}Ah · {chargerAmp}A 충전기 (시간당 약 {chargerAmp}Ah / 약 {hourlyPercent}%)
+              시간당 약 {chargerAmp}Ah (약 {hourlyPercent}%) 충전
             </div>
           </div>
         </div>
 
-        <div className="bc-gauge-wrap" aria-hidden="true">
-          <div className="bc-gauge-segments">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <span
-                key={idx}
-                className={`bc-gauge-seg ${idx < filledSegments ? 'is-filled' : ''}`}
-              />
-            ))}
-          </div>
-          <div className="bc-gauge-scale">
-            <span>0시간</span>
-            <span>{maxScaleHours / 2}시간</span>
-            <span>{maxScaleHours}시간</span>
-          </div>
-        </div>
-
-        {/* 2단계: 안 B — 기본 접힘 + 현재 잔량 계산 슬라이더 */}
-        <div className="bc-calc-section">
-          <button
-            type="button"
-            className={`bc-calc-toggle ${showCalc ? 'is-open' : ''}`}
-            aria-expanded={showCalc}
-            onClick={handleToggleCalc}
-          >
-            <span>
-              {spec.hasLedBar
-                ? '현재 잔량(LED · 전압)으로 계산하기'
-                : '현재 잔량(LCD 전압)으로 계산하기'}
-            </span>
-            <ChevronDown size={15} className="bc-calc-chevron" />
-          </button>
-
-          {showCalc && (
-            <div className="bc-slider-box">
-              <div className="bc-slider-status">
-                <div className="bc-slider-status-left">
-                  {spec.hasLedBar && (
-                    <span className="bc-led4-bar" aria-label={`LED ${level.bars}칸`}>
-                      {[1, 2, 3, 4].map((cell) => (
-                        <span
-                          key={cell}
-                          className={`bc-led4-cell ${cell <= level.bars ? `is-on-${level.tone}` : ''}`}
-                        />
-                      ))}
-                    </span>
-                  )}
-                  <span className="bc-slider-label">
-                    {spec.hasLedBar ? level.label : `잔량 ${level.percentLabel}`}
-                  </span>
-                </div>
-                <span className="bc-slider-volt">LCD {level.voltage}</span>
-              </div>
-
-              <input
-                type="range"
-                min={0}
-                max={4}
-                step={1}
-                value={levelIdx}
-                onChange={(e) => setLevelIdx(Number(e.target.value))}
-                className="bc-range-slider"
-                aria-label="현재 배터리 잔량 단계"
-              />
-
-              <div className="bc-slider-ticks">
-                <span>방전</span>
-                <span>25%</span>
-                <span>50%</span>
-                <span>75%</span>
-                <span>완충 근접</span>
-              </div>
+        {/* 항상 펼쳐진 잔량 슬라이더 */}
+        <div className="bc-slider-box">
+          <div className="bc-slider-status">
+            <div className="bc-slider-status-left">
+              {spec.hasLedBar && (
+                <span className="bc-led4-bar" aria-label={`LED ${level.bars}칸`}>
+                  {[1, 2, 3, 4].map((cell) => (
+                    <span
+                      key={cell}
+                      className={`bc-led4-cell ${cell <= level.bars ? `is-on-${level.tone}` : ''}`}
+                    />
+                  ))}
+                </span>
+              )}
+              <span className="bc-slider-label">
+                {spec.hasLedBar ? level.label : `잔량 ${level.percentLabel}`}
+              </span>
             </div>
-          )}
+            <span className="bc-slider-volt">LCD {level.voltage}</span>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={4}
+            step={1}
+            value={levelIdx}
+            onChange={(e) => setLevelIdx(Number(e.target.value))}
+            className="bc-range-slider"
+            aria-label="현재 배터리 잔량 단계"
+          />
+
+          <div className="bc-slider-ticks" role="group" aria-label="잔량 단계 빠른 선택">
+            {SLIDER_TICKS.map((label, idx) => {
+              const tickStyle =
+                idx === 0
+                  ? { left: 0 }
+                  : idx === SLIDER_TICKS.length - 1
+                    ? { right: 0 }
+                    : {
+                        left: `calc(8px + (100% - 16px) * ${idx / (SLIDER_TICKS.length - 1)})`,
+                        transform: 'translateX(-50%)',
+                      };
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className={`bc-slider-tick ${levelIdx === idx ? 'is-active' : ''}`}
+                  style={tickStyle}
+                  onClick={() => setLevelIdx(idx)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

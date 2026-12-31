@@ -33,6 +33,9 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
   );
   const hasFaq = Boolean(faqItems && faqItems.length > 0);
   const isFaqActive = activePage === 'faq' || Boolean(activePage && faqItems && faqItems.some(f => f.id.toLowerCase() === activePage.toLowerCase()));
+  const isManualDocActive = Boolean(
+    activePage && !isFaqActive && !['troubleshooting-wizard', 'parts-guide'].includes(activePage)
+  );
   const [navStack, setNavStack] = useState([]); // [] | [catId] | [catId, subId]
   const [navDirection, setNavDirection] = useState(1); // 1: 진입, -1: 뒤로
   const [collapsedChildGroups, setCollapsedChildGroups] = useState({}); // 분류3 접기 상태 (기본 펼침)
@@ -524,6 +527,38 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                 </button>
                 <SidebarTooltip text="검색 Ctrl + K" visible={!isOpen && hoveredButton === 'search'} />
               </div>
+
+              <div style={{ width: '24px', height: '1px', background: 'var(--surface-border)', margin: '0.1rem 0' }} />
+
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHoveredButton(null);
+                    setIsOpen(true);
+                  }}
+                  aria-label="매뉴얼 목차"
+                  style={{
+                    width: '40px', height: '40px', borderRadius: '50%', border: 'none',
+                    background: isManualDocActive ? 'var(--ci-primary-light)' : 'transparent',
+                    color: isManualDocActive ? 'var(--ci-primary)' : 'var(--text-secondary)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    cursor: 'pointer', transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={e => {
+                    if (!isManualDocActive) e.currentTarget.style.background = 'var(--surface-border)';
+                    setHoveredButton('manual-toc');
+                  }}
+                  onMouseLeave={e => {
+                    if (!isManualDocActive) e.currentTarget.style.background = 'transparent';
+                    setHoveredButton(null);
+                  }}
+                >
+                  <FileText size={18} />
+                </button>
+                <SidebarTooltip text="매뉴얼 목차" visible={!isOpen && hoveredButton === 'manual-toc'} />
+              </div>
             </div>
           </div>
 
@@ -799,7 +834,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                 }}
               >
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '0.5rem 1rem', fontWeight: 600 }}>QUICK LINKS</span>
-                <PopupLinkButton icon={<MessageCircle size={16} color="#eab308" />} text="카카오톡 채널 상담하기" url="https://pf.kakao.com/_xhxhRZxl/chat" />
+                <PopupLinkButton icon={<MessageCircle size={16} color="#eab308" />} text="공식 카카오톡 채널 상담" url="https://pf.kakao.com/_xhxhRZxl/chat" />
                 <PopupLinkButton icon={<ShoppingBag size={16} color="#03C75A" />} text="브랜드스토어" url="https://brand.naver.com/qualisports" />
                 <PopupLinkButton icon={<MapPin size={16} color="var(--ci-primary)" />} text="전국 대리점안내" url="https://xtronmap.kr" />
                 <PopupLinkButton icon={<Tag size={16} color="var(--ci-primary)" />} text="제품등록센터" url="https://xtroncare.kr" />

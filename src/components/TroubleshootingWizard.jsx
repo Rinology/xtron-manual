@@ -980,9 +980,9 @@ function TroubleshootingWizard({ setActivePage, onOpenFeedback }) {
                     type="button"
                     onClick={() => onOpenFeedback('Xenie 자가진단 마법사')}
                     className="nav-btn nav-btn-left"
-                    style={{ flex: 1, maxWidth: '180px', background: '#ffffff', border: '1px solid var(--surface-border)', color: 'var(--text-secondary)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center', gap: '0.4rem' }}
+                    style={{ flex: 1, maxWidth: '180px', background: '#ffffff', border: '1px solid var(--surface-border)', color: 'var(--text-secondary)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}
                   >
-                    <MessageSquarePlus size={16} /> 의견 보내기
+                    <MessageSquarePlus size={16} /> 개선 제안
                   </button>
                 )}
               </div>
@@ -1004,9 +1004,10 @@ function TroubleshootingWizard({ setActivePage, onOpenFeedback }) {
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
                     }}
                   >
-                    <MessageSquarePlus size={14} /> 의견 보내기
+                    <MessageSquarePlus size={14} /> 개선 제안
                   </button>
                 </div>
               )

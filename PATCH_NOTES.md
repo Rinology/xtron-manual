@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-31] 하단 퀵링크·의견 남기기 개편, 제미나이 스타일 표 확장 모달 및 충전 계산기 배치 개선
+
+- **하단 CTA 개편 (`src/components/ResolutionFooter.jsx`, `src/index.css`)**: `구매 매장 방문 수리` 안내 카드를 제거하고 대형 노란 카드·원형 아이콘을 `QUICK LINKS` 및 `이 가이드에 개선 의견 남기기` 톤으로 통일했습니다. PC에서는 1줄 가로 pill 버튼으로, 모바일에서는 얇은 구분선이 있는 단일 세로 리스트 카드로 압축됩니다.
+- **표 확장 모달 추가 (`src/components/ExpandableTable.jsx`, `GuideContent.jsx`, `FaqBoard.jsx`)**: 가로로 넘치는 표를 `ResizeObserver`로 감지해 우측 상단 원형 `표 확장` 버튼(툴팁 포함)과 우측 끝 페이드 힌트를 표시합니다. 클릭 시 전체화면 모달(`96vw × 88vh`)에서 상단 헤더·첫 번째 열 고정 및 줄바꿈 방지(`white-space: nowrap`)로 넓게 확인할 수 있습니다.
+- **배터리 충전 계산기 개선 (`src/components/BatteryChargingVisual.jsx`, `src/index.css`)**: 상단 10칸 시간 막대를 제거하고 `현재 잔량(LED · 전압)으로 계산하기` 슬라이더를 기본 펼침 상태로 전환했으며, 용량·충전기 선택 드롭다운을 배터리 픽토그램 옆으로 이동했습니다. 모바일 슬라이더 눈금(`방전 ~ 완충 근접`)이 thumb 위치와 정확히 일치하도록 좌표 배치 및 탭 선택을 적용하고, 예상 완충 시간을 단일 수치(0.5시간 단위 반올림, 예: `약 4.5시간`)로 통일했습니다.
+- **닫힌 좌측 사이드바 `매뉴얼 목차` 픽토그램 추가 (`src/components/Sidebar.jsx`)**: 사이드바가 닫혀 있을 때 `검색` 아래 얇은 구분선과 `매뉴얼 목차`(`FileText`) 아이콘을 추가해 일반 문서 열람 시 활성 상태 표시 및 원클릭 목차 열기를 지원합니다.
+- **Google Sheets `FAQ!D2` (`FAQ-001`) 표 헤더 축약**: 모바일 기본 가독성 개선을 위해 `배터리 타입` → `타입`, `완전 방전 기준 완충 시간` → `완충 시간`으로 축약했습니다.
+
+---
+
 ## [2026-12-31] 마크다운/FAQ XSS 방어 강화, 의견함 API 요청 제한 및 에러 메시지 정리
 
 - **공통 HTML/URL 보안 필터 추가 (`src/utils/security.js`)**: `rehype-raw` 직후 실행되는 HAST 기반 XSS 정제 플러그인(`rehypeSafeHtml`), HTML 이스케이프(`escapeHtml`), 미디어 경로 검증(`sanitizeMediaSrc`)을 추가하고 `sanitizeUrl`에서 프로토콜 상대 URL(`//`) 차단을 강화했습니다.

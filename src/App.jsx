@@ -260,7 +260,7 @@ function App() {
             <GuideContent activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           )}
         </main>
-        <Footer activePage={activePage} onOpenFeedback={() => handleOpenFeedback('')} />
+        <Footer activePage={activePage} />
         <BackToTop />
       </div>
     </div>

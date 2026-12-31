@@ -495,7 +495,7 @@ function SearchModal({ isOpen, onClose, onSelect, onOpenFeedback }) {
               }}
             >
               <MessageSquarePlus size={13} />
-              <span>찾는 내용이 없나요? 의견 보내기</span>
+              <span>찾는 내용이 없나요? 개선 제안</span>
             </button>
           )}
         </div>
