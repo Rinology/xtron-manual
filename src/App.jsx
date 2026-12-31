@@ -8,6 +8,7 @@ import ProgressBar from './components/ProgressBar';
 import BackToTop from './components/BackToTop';
 import SearchModal from './components/SearchModal';
 import FeedbackModal from './components/FeedbackModal';
+import KakaoConsultModal from './components/KakaoConsultModal';
 import TroubleshootingWizard from './components/TroubleshootingWizard';
 import FaqBoard from './components/FaqBoard';
 import useSecurity from './hooks/useSecurity';
@@ -33,7 +34,7 @@ const isValidRoute = (hash, items, faqs) => {
 function App() {
   useSecurity(); // 보안 로직 적용
   
-  const { allGuideItems, faqItems, isGuidesLoading, isFaqLoading } = useGuides();
+  const { guidesData, allGuideItems, faqItems, isGuidesLoading, isFaqLoading } = useGuides();
 
   const [initialHash] = useState(() => window.location.hash.replace('#', ''));
 
@@ -46,6 +47,7 @@ function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [feedbackContext, setFeedbackContext] = useState('');
+  const [isKakaoModalOpen, setIsKakaoModalOpen] = useState(false);
   const [isInitialRouteResolved, setIsInitialRouteResolved] = useState(false);
   const [historyDepth, setHistoryDepth] = useState(0);
   const isPopStateRef = React.useRef(false);
@@ -72,6 +74,14 @@ function App() {
   const handleCloseFeedback = useCallback(() => {
     setIsFeedbackOpen(false);
     setFeedbackContext('');
+  }, []);
+
+  const handleOpenKakaoConsult = useCallback(() => {
+    setIsKakaoModalOpen(true);
+  }, []);
+
+  const handleCloseKakaoConsult = useCallback(() => {
+    setIsKakaoModalOpen(false);
   }, []);
 
   const handleMainScroll = useCallback((e) => {
@@ -216,6 +226,7 @@ function App() {
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
         onOpenSearch={handleOpenSearch}
+        onOpenKakaoConsult={handleOpenKakaoConsult}
       />
       
       <SearchModal 
@@ -232,13 +243,23 @@ function App() {
         initialContext={feedbackContext}
         allGuideItems={allGuideItems}
         faqItems={faqItems}
+        onOpenKakaoConsult={handleOpenKakaoConsult}
+      />
+
+      <KakaoConsultModal
+        isOpen={isKakaoModalOpen}
+        onClose={handleCloseKakaoConsult}
+        activePage={activePage}
+        allGuideItems={allGuideItems}
+        faqItems={faqItems}
+        guidesData={guidesData}
       />
       
       <div 
         className="main-content"
         onScroll={handleMainScroll}
       >
-        <Header activePage={activePage} setActivePage={setActivePage} onGoBack={handleGoBack} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+        <Header activePage={activePage} setActivePage={setActivePage} onGoBack={handleGoBack} isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} onOpenKakaoConsult={handleOpenKakaoConsult} />
         <main className="page-container">
           {isGuidesLoading || isFaqLoading || !isInitialRouteResolved ? (
             <div key="loading" style={{ height: '70vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: 'var(--text-secondary)' }}>
@@ -257,7 +278,7 @@ function App() {
           ) : isFaqRoute(activePage, faqItems) ? (
             <FaqBoard key="faq" activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           ) : (
-            <GuideContent activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
+            <GuideContent activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} onOpenKakaoConsult={handleOpenKakaoConsult} />
           )}
         </main>
         <Footer activePage={activePage} />

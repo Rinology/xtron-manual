@@ -8,73 +8,12 @@ const REPLACE_BADGE = (
   <span className="mc-badge mc-badge-replace">교체</span>
 );
 
-const TIMELINE_CARDS = [
-  {
-    km: '1천 km',
-    period: '6개월',
-    featured: false,
-    items: [
-      { type: 'inspect', text: '브레이크 패드 · 오일/케이블 · 체인 · 타이어 · 너트/볼트 · 변속 케이블' },
-    ],
-  },
-  {
-    km: '5천 km',
-    period: '1년',
-    featured: false,
-    items: [
-      { type: 'inspect', text: '브레이크 패드 · 로터 · 오일/케이블 · 타이어 · 시트포스트 · 폴딩부 · 너트/볼트' },
-    ],
-  },
-  {
-    km: '1만 km',
-    period: '2년 · 주요 교체 시점',
-    featured: true,
-    items: [
-      { type: 'replace', text: '브레이크 패드 · 체인 · 타이어 · 변속 케이블' },
-      { type: 'inspect', text: '배터리 · 모터 · 휠 · 서스펜션 · 로터 · 오일 · 폴딩부' },
-    ],
-  },
-  {
-    km: '2~3만 km',
-    period: '3~4년',
-    featured: true,
-    items: [
-      { type: 'replace', text: '2만: 로터 · 오일/케이블 · 폴딩 핸들 / 3만: 배터리 · 폴딩 프레임' },
-      { type: 'inspect', text: '모터 · 시트포스트 · 너트/볼트' },
-    ],
-  },
-];
-
-const GROUP_CARDS = [
-  {
-    title: '단기 소모품',
-    badge: 'replace',
-    cycle: '1만 km (2년) 교체',
-    highlight: true,
-    parts: ['브레이크 패드', '체인', '타이어', '변속 케이블'],
-  },
-  {
-    title: '중·장기 부품',
-    badge: 'replace',
-    cycle: '2~3만 km 교체',
-    highlight: false,
-    parts: ['오일 / 케이블 · 로터 (2만)', '폴딩 핸들 포스트 (2만)', '리튬 배터리 (3만)', '폴딩 프레임 (3만)'],
-  },
-  {
-    title: '정기 점검 위주',
-    badge: 'inspect',
-    cycle: '파손·유격 시 교체',
-    highlight: false,
-    parts: ['너트와 볼트 (수시)', '휠 · 프론트/리어샥', '시트포스트', '모터'],
-  },
-];
-
 const MILESTONES = [
-  { km: '1천 km', period: '6개월' },
-  { km: '5천 km', period: '1년' },
-  { km: '1만 km', period: '2년' },
-  { km: '2만 km', period: '3년' },
-  { km: '3만 km', period: '4년' },
+  { km: '1천 km' },
+  { km: '5천 km' },
+  { km: '1만 km' },
+  { km: '2만 km' },
+  { km: '3만 km' },
 ];
 
 const PART_SCHEDULES = [
@@ -86,34 +25,61 @@ const PART_SCHEDULES = [
   { name: '휠', actions: ['-', '-', 'i', '-', '-'] },
   { name: '프론트샥 / 리어샥', actions: ['-', '-', 'i', '-', '-'] },
   { name: '모터', actions: ['-', '-', 'i', 'i', 'i'] },
-  { name: '리튬 배터리', actions: ['-', '-', 'i', '-', 'r'] },
+  {
+    name: '리튬 배터리',
+    mode: 'period',
+    summary: '사용 기간 기준 관리 (약 2~4년)',
+    guideRows: [
+      { label: '권장 점검·교체 기준', text: '사용 기간 약 2~4년 (사용·보관 환경에 따라 차이)' },
+      { label: '교체 고려 신호', text: '완충 후 주행거리가 초기 대비 크게 줄거나 충전 이상·외관 변형 발생 시' },
+      { label: '수명 관리 팁', text: '장기 미사용 시 50~70% 잔량으로 상온 보관 (완전 방전 방치 금지)' },
+    ],
+  },
   { name: '너트와 볼트', actions: ['i', 'i', 'i', 'i', 'i'] },
   { name: '변속 케이블', actions: ['i', 'i', 'r', '-', '-'] },
   { name: '시트포스트', actions: ['-', 'i', 'i', 'i', 'i'] },
-  { name: '폴딩 프레임', actions: ['-', 'i', 'i', 'i', 'r'] },
+  {
+    name: '폴딩 프레임',
+    actions: ['-', 'i', 'i', 'i', 'i'],
+    summary: '정기 점검 위주 (프레임 반영구적 · 접이식 경첩 유격·잠금 확인)',
+  },
   { name: '폴딩 핸들 포스트', actions: ['-', 'i', 'i', 'r', '-'] },
 ];
 
+const DISTANCE_PARTS = PART_SCHEDULES.filter((p) => p.mode !== 'period' && Array.isArray(p.actions));
+
 const TABS = [
   { key: 'timeline', label: '주행거리별' },
-  { key: 'groups', label: '부품 그룹별' },
   { key: 'part', label: '부품별 조회' },
 ];
 
 export default function MaintenanceCycleGuide() {
   const [activeTab, setActiveTab] = useState('timeline');
+  const [activeMilestoneIdx, setActiveMilestoneIdx] = useState(2); // 기본: 1만 km
   const [selectedPartName, setSelectedPartName] = useState(PART_SCHEDULES[0].name);
 
   const selectedPart = PART_SCHEDULES.find((p) => p.name === selectedPartName) || PART_SCHEDULES[0];
-  const replaceIdx = selectedPart.actions.indexOf('r');
-  const partSummary = replaceIdx >= 0
-    ? `${MILESTONES[replaceIdx].km} (${MILESTONES[replaceIdx].period}) 교체 권장`
-    : '정기 점검 위주 (파손·유격 시 교체)';
+  const isPeriodPart = selectedPart.mode === 'period';
+  const replaceIdx = !isPeriodPart && selectedPart.actions ? selectedPart.actions.indexOf('r') : -1;
+  const partSummary = selectedPart.summary || (
+    replaceIdx >= 0
+      ? `${MILESTONES[replaceIdx].km} 교체 권장`
+      : '정기 점검 위주 (파손·유격 시 교체)'
+  );
+
+  const activeMilestone = MILESTONES[activeMilestoneIdx] || MILESTONES[0];
+  const replaceParts = DISTANCE_PARTS.filter((p) => p.actions[activeMilestoneIdx] === 'r');
+  const inspectParts = DISTANCE_PARTS.filter((p) => p.actions[activeMilestoneIdx] === 'i');
+
+  const handleJumpToPart = (partName) => {
+    setSelectedPartName(partName);
+    setActiveTab('part');
+  };
 
   return (
     <div className="mc-guide">
       <p className="mc-intro">
-        안전하고 쾌적한 주행을 위해 주행거리 및 사용 기간에 맞춰 주요 부품을 정기적으로 점검·교체해 주세요.
+        안전하고 쾌적한 주행을 위해 주행거리에 맞춰 주요 부품을 정기적으로 점검·교체해 주세요.
       </p>
 
       <div className="mc-toolbar">
@@ -131,54 +97,113 @@ export default function MaintenanceCycleGuide() {
             </button>
           ))}
         </div>
-
-        <div className="mc-legend">
-          <span className="mc-legend-item">{INSPECT_BADGE} 정비 확인</span>
-          <span className="mc-legend-item">{REPLACE_BADGE} 교체 권장</span>
-        </div>
       </div>
 
       {activeTab === 'timeline' && (
-        <div className="mc-grid-2">
-          {TIMELINE_CARDS.map((card) => (
-            <div key={card.km} className={`mc-card ${card.featured ? 'mc-card-featured' : ''}`}>
-              <div className="mc-card-header">
-                <span className="mc-card-title">{card.km}</span>
-                <span className="mc-card-sub">{card.period}</span>
-              </div>
-              <div className="mc-card-body">
-                {card.items.map((item, idx) => (
-                  <div key={idx} className="mc-item-row">
-                    {item.type === 'replace' ? REPLACE_BADGE : INSPECT_BADGE}
-                    <span className={item.type === 'replace' ? 'mc-text-strong' : 'mc-text-normal'}>
-                      {item.text}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <div className="mc-timeline-stepper">
+          {/* 5단계 주행거리 스텝 바 */}
+          <div className="mc-stepper-wrap">
+            <div className="mc-stepper-track" aria-hidden="true">
+              <div
+                className="mc-stepper-fill"
+                style={{ width: `${(activeMilestoneIdx / (MILESTONES.length - 1)) * 100}%` }}
+              />
             </div>
-          ))}
-        </div>
-      )}
+            <div className="mc-stepper-grid" role="tablist" aria-label="주행거리 구간 선택">
+              {MILESTONES.map((m, idx) => {
+                const hasReplace = DISTANCE_PARTS.some((p) => p.actions[idx] === 'r');
+                const cls = [
+                  'mc-step-btn',
+                  idx === activeMilestoneIdx ? 'is-active' : '',
+                  idx < activeMilestoneIdx ? 'is-passed' : '',
+                  hasReplace ? 'has-replace' : '',
+                ].filter(Boolean).join(' ');
+                return (
+                  <button
+                    key={m.km}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === activeMilestoneIdx}
+                    className={cls}
+                    onClick={() => setActiveMilestoneIdx(idx)}
+                  >
+                    <span className="mc-step-dot">{idx + 1}</span>
+                    <span className="mc-step-km">{m.km}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-      {activeTab === 'groups' && (
-        <div className="mc-grid-3">
-          {GROUP_CARDS.map((card) => (
-            <div key={card.title} className={`mc-card ${card.highlight ? 'mc-card-featured' : ''}`}>
-              <div className="mc-card-header">
-                <span className="mc-card-title">{card.title}</span>
-                {card.badge === 'replace' ? REPLACE_BADGE : INSPECT_BADGE}
-              </div>
-              <div className={`mc-group-cycle ${card.highlight ? 'mc-cycle-red' : ''}`}>
-                {card.cycle}
-              </div>
-              <ul className="mc-part-list">
-                {card.parts.map((part) => (
-                  <li key={part}>{part}</li>
-                ))}
-              </ul>
+          {/* 선택된 주행거리 상세 카드 (밑줄 인덱스 스타일) */}
+          <div className="mc-step-detail">
+            <div className="mc-step-detail-head">
+              <span className="mc-step-detail-km">{activeMilestone.km}</span>
+              <span className={`mc-step-period-badge ${replaceParts.length > 0 ? 'is-replace' : ''}`}>
+                {replaceParts.length > 0 ? '교체 구간' : '점검 구간'}
+              </span>
             </div>
-          ))}
+
+            {replaceParts.length > 0 && (
+              <div className="mc-step-group">
+                <div className="mc-step-group-label">
+                  {REPLACE_BADGE}
+                  <span>대상 부품</span>
+                  <span className="mc-step-group-count">{replaceParts.length}개</span>
+                </div>
+                <div className="mc-uline-list">
+                  {replaceParts.map((part) => (
+                    <button
+                      key={part.name}
+                      type="button"
+                      className="mc-uline-item is-replace"
+                      onClick={() => handleJumpToPart(part.name)}
+                    >
+                      {part.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mc-step-group">
+              <div className="mc-step-group-label">
+                {INSPECT_BADGE}
+                <span>대상 부품</span>
+                <span className="mc-step-group-count">{inspectParts.length}개</span>
+              </div>
+              <div className="mc-uline-list">
+                {inspectParts.map((part) => (
+                  <button
+                    key={part.name}
+                    type="button"
+                    className="mc-uline-item is-inspect"
+                    onClick={() => handleJumpToPart(part.name)}
+                  >
+                    {part.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mc-step-hint">
+              부품명을 누르면 해당 부품의 전체 주기를 바로 확인합니다.
+            </div>
+          </div>
+
+          {/* 별도 기간 기준 안내: 리튬 배터리 */}
+          <div className="mc-battery-note">
+            <button
+              type="button"
+              className="mc-battery-note-btn"
+              onClick={() => handleJumpToPart('리튬 배터리')}
+            >
+              리튬 배터리
+            </button>
+            <span className="mc-battery-note-text">
+              주행거리보다 <strong>사용 기간(약 2~4년)</strong>과 보관 상태에 따라 수명이 달라집니다.
+            </span>
+          </div>
         </div>
       )}
 
@@ -209,39 +234,49 @@ export default function MaintenanceCycleGuide() {
             </span>
           </div>
 
-          <div className="mc-milestone-list">
-            {MILESTONES.map((m, idx) => {
-              const action = selectedPart.actions[idx];
-              return (
-                <div
-                  key={m.km}
-                  className={`mc-milestone-row ${action === 'r' ? 'mc-milestone-replace' : ''}`}
-                >
-                  <div className="mc-milestone-km">
-                    <span className="mc-milestone-km-main">{m.km}</span>
-                    <span className="mc-milestone-km-sub">{m.period}</span>
-                  </div>
-                  <div className="mc-milestone-action">
-                    {action === 'r' && (
-                      <>
-                        {REPLACE_BADGE}
-                        <span className="mc-text-strong">적극 점검 / 교체 권장</span>
-                      </>
-                    )}
-                    {action === 'i' && (
-                      <>
-                        {INSPECT_BADGE}
-                        <span className="mc-text-normal">점검 및 정비</span>
-                      </>
-                    )}
-                    {action === '-' && (
-                      <span className="mc-milestone-none">기본 점검 제외 (이상 시 수시 점검)</span>
-                    )}
-                  </div>
+          {isPeriodPart ? (
+            <div className="mc-milestone-list">
+              {(selectedPart.guideRows || []).map((row) => (
+                <div key={row.label} className="mc-milestone-row mc-period-row">
+                  <div className="mc-period-label">{row.label}</div>
+                  <div className="mc-period-text">{row.text}</div>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mc-milestone-list">
+              {MILESTONES.map((m, idx) => {
+                const action = selectedPart.actions[idx];
+                return (
+                  <div
+                    key={m.km}
+                    className={`mc-milestone-row ${action === 'r' ? 'mc-milestone-replace' : ''}`}
+                  >
+                    <div className="mc-milestone-km">
+                      <span className="mc-milestone-km-main">{m.km}</span>
+                    </div>
+                    <div className="mc-milestone-action">
+                      {action === 'r' && (
+                        <>
+                          {REPLACE_BADGE}
+                          <span className="mc-text-strong">교체 권장</span>
+                        </>
+                      )}
+                      {action === 'i' && (
+                        <>
+                          {INSPECT_BADGE}
+                          <span className="mc-text-normal">점검 및 정비</span>
+                        </>
+                      )}
+                      {action === '-' && (
+                        <span className="mc-milestone-none">기본 점검 제외 (이상 시 수시 점검)</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

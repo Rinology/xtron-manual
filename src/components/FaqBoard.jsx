@@ -404,7 +404,7 @@ const MarkdownComponents = {
       }}
       tableProps={{
         ...props,
-        style: { width: '100%', minWidth: '420px', borderCollapse: 'collapse', fontSize: '0.88rem' },
+        style: { width: '100%', minWidth: '280px', borderCollapse: 'collapse', fontSize: '0.88rem' },
       }}
     >
       {children}

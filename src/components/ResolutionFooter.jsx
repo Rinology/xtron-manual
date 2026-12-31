@@ -23,7 +23,7 @@ import {
  * If a recent wizard diagnosis exists in sessionStorage, displays a compact
  * copy-and-consult banner above the quick action links.
  */
-export default function ResolutionFooter({ activePage, onOpenFeedback, guideContext }) {
+export default function ResolutionFooter({ activePage, onOpenFeedback, onOpenKakaoConsult, guideContext }) {
   const [lastDiagnosis, setLastDiagnosis] = useState(() => readLastDiagnosis());
   const [copyNotice, setCopyNotice] = useState('');
   const [copyFailed, setCopyFailed] = useState(false);
@@ -161,6 +161,7 @@ export default function ResolutionFooter({ activePage, onOpenFeedback, guideCont
           target="_blank"
           rel="noopener noreferrer"
           className="rf-action-item"
+          onClick={onOpenKakaoConsult ? (e) => { e.preventDefault(); onOpenKakaoConsult(); } : undefined}
         >
           <MessageCircle size={16} color="#eab308" className="rf-action-icon" />
           <span>공식 카카오톡 채널 상담</span>

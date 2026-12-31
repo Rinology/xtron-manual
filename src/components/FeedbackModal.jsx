@@ -75,7 +75,7 @@ function compressFeedbackImage(file) {
   });
 }
 
-function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideItems, faqItems }) {
+function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideItems, faqItems, onOpenKakaoConsult }) {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [content, setContent] = useState('');
   const [modelName, setModelName] = useState('');
@@ -633,6 +633,7 @@ function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideIt
                     href={KAKAO_CHAT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={onOpenKakaoConsult ? (e) => { e.preventDefault(); handleClose(); onOpenKakaoConsult(); } : undefined}
                     style={{ color: 'var(--ci-primary)', fontWeight: 600, textDecoration: 'underline' }}
                   >
                     공식 카카오톡 채널 상담

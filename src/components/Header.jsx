@@ -4,7 +4,7 @@ import { Home, ArrowLeft, LayoutGrid, MessageCircle, ShoppingBag, MapPin, Tag, Y
 import { motion, AnimatePresence } from 'framer-motion';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
 
-function Header({ activePage, setActivePage, onGoBack, isOpen, setIsOpen }) {
+function Header({ activePage, setActivePage, onGoBack, isOpen, setIsOpen, onOpenKakaoConsult }) {
   const { allGuideItems, faqItems } = useGuides();
   const guide = activePage ? allGuideItems.find(item => item.id === activePage) : null;
   const isWizard = activePage === 'troubleshooting-wizard';
@@ -240,7 +240,12 @@ function Header({ activePage, setActivePage, onGoBack, isOpen, setIsOpen }) {
                 }}
               >
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '0.5rem 1rem', fontWeight: 600 }}>QUICK LINKS</span>
-                <HeaderLinkButton icon={<MessageCircle size={16} color="#eab308" />} text="공식 카카오톡 채널 상담" url="https://pf.kakao.com/_xhxhRZxl/chat" />
+                <HeaderLinkButton
+                  icon={<MessageCircle size={16} color="#eab308" />}
+                  text="공식 카카오톡 채널 상담"
+                  url="https://pf.kakao.com/_xhxhRZxl/chat"
+                  onClick={onOpenKakaoConsult ? () => { setIsQuickLinksOpen(false); onOpenKakaoConsult(); } : undefined}
+                />
                 <HeaderLinkButton icon={<ShoppingBag size={16} color="#03C75A" />} text="브랜드스토어" url="https://brand.naver.com/qualisports" />
                 <HeaderLinkButton icon={<MapPin size={16} color="var(--ci-primary)" />} text="전국 대리점안내" url="https://xtronmap.kr" />
                 <HeaderLinkButton icon={<Tag size={16} color="var(--ci-primary)" />} text="제품등록센터" url="https://xtroncare.kr" />
@@ -309,19 +314,36 @@ function HeaderTooltip({ text, visible, position = 'bottom' }) {
   );
 }
 
-function HeaderLinkButton({ icon, text, url }) {
+function HeaderLinkButton({ icon, text, url, onClick }) {
+  const sharedStyle = {
+    display: 'flex', alignItems: 'center', gap: '0.75rem',
+    padding: '0.75rem 1rem', borderRadius: '12px',
+    background: 'transparent', color: 'var(--text-primary)',
+    textDecoration: 'none', fontSize: '0.85rem', fontWeight: 500,
+    transition: 'background 0.2s'
+  };
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        style={{ ...sharedStyle, width: '100%', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-border)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        {icon}
+        <span>{text}</span>
+      </button>
+    );
+  }
+
   return (
     <a 
       href={url} 
       target="_blank" 
       rel="noreferrer" 
-      style={{
-        display: 'flex', alignItems: 'center', gap: '0.75rem',
-        padding: '0.75rem 1rem', borderRadius: '12px',
-        background: 'transparent', color: 'var(--text-primary)',
-        textDecoration: 'none', fontSize: '0.85rem', fontWeight: 500,
-        transition: 'background 0.2s'
-      }}
+      style={sharedStyle}
       onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-border)'}
       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
     >

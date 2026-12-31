@@ -11,6 +11,9 @@ import VideoPlayer from './VideoPlayer';
 import AudioReferencePlayer from './AudioReferencePlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
 import MaintenanceCycleGuide from './MaintenanceCycleGuide';
+import BoltTorqueGuide from './BoltTorqueGuide';
+import RelatedTorqueBox from './RelatedTorqueBox';
+import { getTorqueItemsForGuide } from '../data/boltTorque';
 import ManualDownloadsGuide from './ManualDownloadsGuide';
 import WarrantyPolicyGuide from './WarrantyPolicyGuide';
 import BatteryChargingVisual from './BatteryChargingVisual';
@@ -422,7 +425,7 @@ const MarkdownComponents = {
   }
 };
 
-function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
+function GuideContent({ activePage, setActivePage, onOpenFeedback, onOpenKakaoConsult }) {
   const { allGuideItems } = useGuides();
   const guideIndex = allGuideItems.findIndex(item => item.id === activePage);
   const guide = allGuideItems[guideIndex];
@@ -439,12 +442,18 @@ function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
   const markdownContent = matchedModuleKey ? (markdownModules[matchedModuleKey] || '') : '';
   const isInteractiveLcd = guide?.id === 'lcd-interactive-test';
   const isMaintenanceCycle = guide?.id === 'maintenance-cycle' || cleanFile.endsWith('maintenance-cycle.md');
+  const isBoltTorque = guide?.id === 'bolt-torque' || cleanFile.endsWith('bolt-torque.md');
   const isDownloadsGuide = guide?.id === 'downloads' || cleanFile.endsWith('downloads.md');
   const isWarrantyPolicy = guide?.id === 'warranty-policy' || cleanFile.endsWith('warranty-policy.md');
   const isBatteryChargingGuide = guide?.id === 'charging' || cleanFile.endsWith('battery-guide.md');
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
-    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isDownloadsGuide && !isWarrantyPolicy);
+    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isBoltTorque && !isDownloadsGuide && !isWarrantyPolicy);
+
+  const relatedTorqueItems = useMemo(
+    () => (isBoltTorque || !guide ? [] : getTorqueItemsForGuide(guide.id, cleanFile)),
+    [isBoltTorque, guide, cleanFile]
+  );
 
   const renderedMarkdown = useMemo(() => {
     if (!markdownContent) return null;
@@ -468,8 +477,14 @@ function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
           <button onClick={() => setActivePage(null)} className="btn-error-action btn-error-home">
             홈으로 돌아가기
           </button>
-          <a href={KAKAO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="btn-error-action btn-error-kakao">
-            카카오톡 상담하기
+          <a
+            href={KAKAO_CHAT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-error-action btn-error-kakao"
+            onClick={onOpenKakaoConsult ? (e) => { e.preventDefault(); onOpenKakaoConsult(); } : undefined}
+          >
+            공식 카카오톡 채널 상담
           </a>
         </div>
       </div>
@@ -617,13 +632,18 @@ function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
         </div>
 
         {isMaintenanceCycle ? (
-          <MaintenanceCycleGuide />
+          <MaintenanceCycleGuide setActivePage={setActivePage} />
+        ) : isBoltTorque ? (
+          <BoltTorqueGuide setActivePage={setActivePage} />
         ) : isDownloadsGuide ? (
           <ManualDownloadsGuide markdown={markdownContent} />
         ) : isWarrantyPolicy ? (
           <WarrantyPolicyGuide />
         ) : guide.markdownFile ? (
           <div className="markdown-body">
+            {relatedTorqueItems.length > 0 && (
+              <RelatedTorqueBox items={relatedTorqueItems} setActivePage={setActivePage} />
+            )}
             {renderedMarkdown}
             {isBatteryChargingGuide && (
               <>
@@ -694,6 +714,7 @@ function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
           <ResolutionFooter
             activePage={activePage}
             onOpenFeedback={onOpenFeedback}
+            onOpenKakaoConsult={onOpenKakaoConsult}
             guideContext={`${guide.id} (${guide.title.replace(/^ㄴ\s*/, '')})`}
           />
         )}
