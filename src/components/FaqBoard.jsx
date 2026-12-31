@@ -9,6 +9,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
 import { useGuides } from '../context/GuideContext';
+import { sanitizeUrl, sanitizeMediaSrc, escapeHtml, rehypeSafeHtml } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
 import warrantyPolicyMd from '../data/markdown/basic/warranty-policy.md?raw';
 
@@ -37,12 +38,12 @@ const WARRANTY_CARD_BLOCK = extractWarrantyGridBlock(warrantyPolicyMd);
 const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
 
 const REMARK_PLUGINS = [remarkGfm];
-const REHYPE_PLUGINS = [rehypeRaw];
+const REHYPE_PLUGINS = [rehypeRaw, rehypeSafeHtml];
 
 mermaid.initialize({
   startOnLoad: false,
   theme: 'default',
-  securityLevel: 'loose',
+  securityLevel: 'strict',
 });
 
 const faqMermaidSvgCache = new Map();
@@ -111,7 +112,7 @@ const preprocessFaqAnswer = (rawText, isMobile = false) => {
   // 0. [결론] 한 줄 두괄식 핵심 결론 강조 박스 변환
   processed = processed.replace(
     /(?:^|\n)[ \t]*\[결론\][ \t]*(.+?)(?=[ \t]*(?:\n|$))/g,
-    (_, conclusion) => `\n\n<div class="faq-conclusion"><span class="faq-conclusion-badge">핵심</span><span class="faq-conclusion-text">${conclusion.trim()}</span></div>\n\n`
+    (_, conclusion) => `\n\n<div class="faq-conclusion"><span class="faq-conclusion-badge">핵심</span><span class="faq-conclusion-text">${escapeHtml(conclusion.trim())}</span></div>\n\n`
   );
 
   // 0-1. [보증카드] / [정품등록버튼] 단축 태그 (시트 내 HTML 없이 본문 보증카드 동일 렌더링)
@@ -445,7 +446,7 @@ const MarkdownComponents = {
   ),
   a: ({ node, href, children, ...props }) => {
     if (href && (href.endsWith('#faq-action-btn') || href.endsWith('&faq-action-btn'))) {
-      const cleanHref = href.replace(/[#&]faq-action-btn$/, '');
+      const cleanHref = sanitizeUrl(href.replace(/[#&]faq-action-btn$/, ''));
       return (
         <a
           href={cleanHref}
@@ -484,7 +485,7 @@ const MarkdownComponents = {
     }
     if (href && href.endsWith('.pdf')) {
       const r2Url = import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr';
-      const fullHref = href.startsWith('http') ? href : `${r2Url}/${href.replace(/^\//, '')}`;
+      const fullHref = sanitizeUrl(href.startsWith('http') ? href : `${r2Url}/${href.replace(/^\//, '')}`);
       return (
         <a
           href={fullHref}
@@ -535,14 +536,14 @@ const MarkdownComponents = {
         </a>
       );
     }
-    return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
+    return <a href={sanitizeUrl(href)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
   },
   img: ({ node, src, alt, ...props }) => {
     if (
       (typeof src === 'string' && src.startsWith('/icons/pictograms/')) ||
       (typeof props.className === 'string' && props.className.includes('picto-icon'))
     ) {
-      return <img src={src} alt={alt || ''} {...props} />;
+      return <img src={sanitizeMediaSrc(src)} alt={alt || ''} {...props} />;
     }
     const fullSrc = resolveMediaUrl(src);
     if (isVideoUrl(fullSrc)) {

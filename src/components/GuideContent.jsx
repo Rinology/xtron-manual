@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
-import { sanitizeUrl } from '../utils/security';
+import { sanitizeUrl, sanitizeMediaSrc, rehypeSafeHtml } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
 import AudioReferencePlayer from './AudioReferencePlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
@@ -18,7 +18,7 @@ import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 mermaid.initialize({
   startOnLoad: false,
   theme: 'default',
-  securityLevel: 'loose',
+  securityLevel: 'strict',
 });
 
 // Cache rendered Mermaid SVGs so re-renders or returning to a page never flash blank
@@ -95,7 +95,7 @@ const isAudioUrl = (url) => {
 const markdownModules = import.meta.glob('../data/markdown/**/*.md', { query: '?raw', import: 'default', eager: true });
 
 const REMARK_PLUGINS = [remarkGfm];
-const REHYPE_PLUGINS = [rehypeRaw];
+const REHYPE_PLUGINS = [rehypeRaw, rehypeSafeHtml];
 
 // Shared status badge renderer for maintenance cycle tables and legend callouts
 const renderStatusBadge = (label) => {
@@ -250,7 +250,7 @@ const MarkdownComponents = {
   a: ({node, href, children, ...props}) => {
     if (href && href.endsWith('.pdf')) {
       const r2Url = import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr';
-      const fullHref = href.startsWith('http') ? href : `${r2Url}/${href.replace(/^\//, '')}`;
+      const fullHref = sanitizeUrl(href.startsWith('http') ? href : `${r2Url}/${href.replace(/^\//, '')}`);
       
       let title = '';
       let desc = '';
@@ -326,14 +326,14 @@ const MarkdownComponents = {
         </a>
       );
     }
-    return <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
+    return <a href={sanitizeUrl(href)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ci-primary)', textDecoration: 'underline' }} {...props}>{children}</a>;
   },
   img: ({node, src, alt, ...props}) => {
     if (
       (typeof src === 'string' && src.startsWith('/icons/pictograms/')) ||
       (typeof props.className === 'string' && props.className.includes('picto-icon'))
     ) {
-      return <img src={src} alt={alt || ''} {...props} />;
+      return <img src={sanitizeMediaSrc(src)} alt={alt || ''} {...props} />;
     }
 
     const fullSrc = resolveMediaUrl(src);

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
-import { ChevronDown, ChevronRight, ChevronLeft, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Wrench } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Wrench } from 'lucide-react';
 
 function SidebarTooltip({ text, visible }) {
   return (
@@ -33,13 +33,8 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
   );
   const hasFaq = Boolean(faqItems && faqItems.length > 0);
   const isFaqActive = activePage === 'faq' || Boolean(activePage && faqItems && faqItems.some(f => f.id.toLowerCase() === activePage.toLowerCase()));
-  const [openCategories, setOpenCategories] = useState({
-    "basic": true,
-    "battery-guide": true,
-    "troubleshooting": true
-  });
-  const [openSubCategories, setOpenSubCategories] = useState({});
-  const [openChildCategories, setOpenChildCategories] = useState({});
+  const [navStack, setNavStack] = useState([]); // [] | [catId] | [catId, subId]
+  const [navDirection, setNavDirection] = useState(1); // 1: 진입, -1: 뒤로
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   
   // 퀵링크 팝업 상태
@@ -72,17 +67,71 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // 대분류 클릭 시 자유로운 토글 (다른 대분류가 닫혀 시선을 잃어버리는 현상 방지)
-  const toggleCategory = (id) => {
-    setOpenCategories(prev => ({ ...prev, [id]: !prev[id] }));
+  // 특정 activePage가 속한 드릴다운 경로([catId] 또는 [catId, subId]) 탐색
+  const findPageNavStack = (categories, pageId) => {
+    if (!pageId || !categories) return [];
+    for (const cat of categories) {
+      const items = cat.items || [];
+      const subs = cat.subCategories || [];
+      const isSingleDirect = subs.length === 0 && items.length === 1;
+      if (items.some(it => it.id === pageId)) {
+        return isSingleDirect ? [] : [cat.id];
+      }
+      for (const sub of subs) {
+        const subItems = sub.items || [];
+        const childCats = sub.childCategories || [];
+        const hasChildren = childCats.length > 0;
+        if (subItems.some(it => it.id === pageId)) {
+          return hasChildren ? [cat.id, sub.id] : [cat.id];
+        }
+        for (const child of childCats) {
+          if ((child.items || []).some(it => it.id === pageId)) {
+            return [cat.id, sub.id];
+          }
+        }
+      }
+    }
+    return [];
   };
 
-  const toggleSubCategory = (id) => {
-    setOpenSubCategories(prev => ({ ...prev, [id]: !prev[id] }));
+  const categoryContainsPage = (cat, pageId) => {
+    if (!pageId || !cat) return false;
+    if ((cat.items || []).some(it => it.id === pageId)) return true;
+    return (cat.subCategories || []).some(sub => subCategoryContainsPage(sub, pageId));
   };
 
-  const toggleChildCategory = (id) => {
-    setOpenChildCategories(prev => ({ ...prev, [id]: !prev[id] }));
+  const subCategoryContainsPage = (sub, pageId) => {
+    if (!pageId || !sub) return false;
+    if ((sub.items || []).some(it => it.id === pageId)) return true;
+    return (sub.childCategories || []).some(cc => (cc.items || []).some(it => it.id === pageId));
+  };
+
+  // 검색 / 자가진단봇 / URL 해시 등으로 문서가 변경될 때 드릴다운 패널 자동 동기화
+  useEffect(() => {
+    if (!activePage || ['troubleshooting-wizard', 'parts-guide', 'faq'].includes(activePage)) return;
+    const targetStack = findPageNavStack(guidesData?.categories, activePage);
+    setNavStack(prev => {
+      if (prev.length === targetStack.length && prev.every((v, i) => v === targetStack[i])) {
+        return prev;
+      }
+      setNavDirection(targetStack.length >= prev.length ? 1 : -1);
+      return targetStack;
+    });
+  }, [activePage, guidesData]);
+
+  const enterCategory = (catId) => {
+    setNavDirection(1);
+    setNavStack([catId]);
+  };
+
+  const enterSubCategory = (catId, subId) => {
+    setNavDirection(1);
+    setNavStack([catId, subId]);
+  };
+
+  const goBackNav = () => {
+    setNavDirection(-1);
+    setNavStack(prev => prev.slice(0, -1));
   };
 
   const renderGuideItem = (item) => {
@@ -199,6 +248,8 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                 style={{ height: '20px', objectFit: 'contain', cursor: 'pointer' }} 
                 onClick={(e) => {
                   e.stopPropagation();
+                  setNavDirection(-1);
+                  setNavStack([]);
                   setActivePage(null);
                   if (isMobile) setIsOpen(false);
                 }}
@@ -482,184 +533,165 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
             </div>
           </div>
 
-          {/* Navigation Categories - DOM 상시 유지하여 사이드바 열림 시 레이아웃 재계산/깜빡임 원천 차단 */}
-          <nav className="custom-scrollbar" style={{ display: isOpen ? 'flex' : 'none', flexDirection: 'column', gap: '1.25rem', flex: 1, padding: '0 0.85rem', overflowY: 'auto', overflowX: 'hidden' }}>
-            {guidesData.categories.map(category => {
-              let displayItems = [];
-              let displaySubCats = [];
+          {/* Navigation Categories — Vercel 스타일 3단 드릴다운 사이드바 (안 B) */}
+          <nav className="custom-scrollbar" style={{ display: isOpen ? 'flex' : 'none', flexDirection: 'column', flex: 1, padding: '0 0.85rem', overflowY: 'auto', overflowX: 'hidden', position: 'relative' }}>
+            {(() => {
+              const categories = guidesData?.categories || [];
+              const activeCatId = navStack[0] || null;
+              const activeSubId = navStack[1] || null;
+              const activeCategory = activeCatId ? categories.find(c => c.id === activeCatId) : null;
+              const activeSubCategory = (activeCategory && activeSubId)
+                ? (activeCategory.subCategories || []).find(s => s.id === activeSubId)
+                : null;
 
-              if (category.items) {
-                displayItems = [...category.items];
-              }
-
-              if (category.subCategories) {
-                displaySubCats = category.subCategories.map(sub => ({
-                  ...sub,
-                  items: sub.items ? [...sub.items] : [],
-                  childCategories: sub.childCategories ? [...sub.childCategories] : []
-                }));
-              }
-
-                            const isOpened = Boolean(openCategories[category.id]);
-
-              // 서브카테고리가 없고 직속 아이템이 딱 1개인 경우 (단일 가이드 메뉴 - 중/소분류 글씨체 규격 동기화)
-              if (displaySubCats.length === 0 && displayItems.length === 1) {
-                const item = displayItems[0];
-                const isItemActive = activePage === item.id;
-                return (
-                  <div key={category.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                    <button 
-                      onClick={() => {
-                        setActivePage(item.id);
-                        window.scrollTo({ top: 0, behavior: 'instant' });
-                        if (isMobile) setIsOpen(false);
-                      }}
-                      className={`sidebar-guide-item ${isItemActive ? 'sidebar-item-active' : ''}`}
-                      style={{ 
-                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
-                         cursor: 'pointer', padding: '0.52rem 0.7rem',
-                         background: isItemActive ? 'var(--ci-primary-light)' : 'transparent',
-                         border: 'none', borderRadius: 'var(--radius-md)',
-                         width: '100%', textAlign: 'left', transition: 'all 0.2s',
-                         fontFamily: 'inherit'
-                      }}
-                      onMouseEnter={e => {
-                         if(!isItemActive) e.currentTarget.style.background = 'var(--surface-border)';
-                      }}
-                      onMouseLeave={e => {
-                         if(!isItemActive) e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <span style={{ 
-                        fontSize: '0.86rem', 
-                        color: isItemActive ? 'var(--ci-primary)' : 'var(--text-primary)', 
-                        fontWeight: isItemActive ? 600 : 500, 
-                        whiteSpace: 'nowrap' 
-                      }}>
-                        {category.title}
-                      </span>
-                    </button>
-                  </div>
-                );
-              }
+              const currentPanelKey = activeSubCategory
+                ? `sub-${activeCategory.id}-${activeSubCategory.id}`
+                : activeCategory
+                  ? `cat-${activeCategory.id}`
+                  : 'root';
 
               return (
-                <div key={category.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                  <div 
-                    onClick={() => toggleCategory(category.id)} 
-                    style={{ 
-                       display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
-                       cursor: 'pointer', padding: '0.52rem 0.65rem',
-                       borderRadius: 'var(--radius-md)',
-                       background: isOpened ? 'rgba(0, 0, 0, 0.025)' : 'transparent',
-                       transition: 'all 0.2s'
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.background = 'var(--surface-border)';
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.background = isOpened ? 'rgba(0, 0, 0, 0.025)' : 'transparent';
-                    }}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={currentPanelKey}
+                    initial={{ opacity: 0, x: navDirection * 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: navDirection * -20 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', paddingBottom: '0.75rem' }}
                   >
-                    <h3 style={{ 
-                      fontSize: '0.88rem', 
-                      color: isOpened ? 'var(--ci-primary)' : 'var(--text-primary)', 
-                      margin: 0, 
-                      fontWeight: isOpened ? 700 : 600, 
-                      whiteSpace: 'nowrap', 
-                      letterSpacing: '0.01em',
-                      transition: 'color 0.2s'
-                    }}>
-                      {category.title}
-                    </h3>
-                    {isOpened ? (
-                      <ChevronDown size={14} color="var(--ci-primary)" />
-                    ) : (
-                      <ChevronRight size={14} color="var(--text-secondary)" />
-                    )}
-                  </div>
-                  
-                  {isOpened && (
-                    <div
-                      style={{ 
-                        overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '0.2rem',
-                        marginLeft: '0.85rem', paddingLeft: '0.85rem', borderLeft: '1px solid #dde3ea'
-                      }}
-                    >
-                      {displayItems.map(item => renderGuideItem(item))}
+                    {/* 루트 패널 (1단: 대분류 목록) */}
+                    {!activeCategory && categories.map(category => {
+                      const displayItems = category.items || [];
+                      const displaySubCats = category.subCategories || [];
 
-                      {displaySubCats.map(subCat => {
-                        const isSubOpened = openSubCategories[subCat.id];
+                      // 서브카테고리가 없고 직속 아이템이 1개뿐인 단일 가이드 메뉴는 즉시 이동
+                      if (displaySubCats.length === 0 && displayItems.length === 1) {
+                        const item = displayItems[0];
+                        const isItemActive = activePage === item.id;
                         return (
-                          <div key={subCat.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem', marginTop: '0.25rem' }}>
-                            <div 
-                              onClick={() => toggleSubCategory(subCat.id)}
-                              style={{
-                                display: 'flex', alignItems: 'center', gap: '0.5rem',
-                                padding: '0.6rem 0.5rem', cursor: 'pointer',
-                                borderRadius: 'var(--radius-md)', transition: 'background 0.2s'
-                              }}
-                              onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-border)'}
-                              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                            >
-                              {isSubOpened ? <ChevronDown size={14} color="var(--ci-primary)" /> : <ChevronRight size={14} color="var(--text-secondary)" />}
-                              <span style={{ fontSize: '0.86rem', fontWeight: isSubOpened ? 600 : 500, color: isSubOpened ? 'var(--ci-primary)' : 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                                {subCat.title}
-                              </span>
-                            </div>
-                            
-                            {isSubOpened && (
-                              <div
-                                style={{ 
-                                  overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '0.1rem',
-                                  marginLeft: '0.85rem', paddingLeft: '0.85rem', borderLeft: '1px solid #dde3ea'
-                                }}
-                              >
-                                {subCat.childCategories && subCat.childCategories.map(childCat => {
-                                  const isChildOpened = openChildCategories[childCat.id];
-                                  return (
-                                    <div key={childCat.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
-                                      <div 
-                                        onClick={() => toggleChildCategory(childCat.id)}
-                                        style={{
-                                          display: 'flex', alignItems: 'center', gap: '0.5rem',
-                                          padding: '0.6rem 0.5rem', cursor: 'pointer',
-                                          borderRadius: 'var(--radius-md)', transition: 'background 0.2s'
-                                        }}
-                                        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-border)'}
-                                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                                      >
-                                        {isChildOpened ? <ChevronDown size={14} color="var(--ci-primary)" /> : <ChevronRight size={14} color="var(--text-secondary)" />}
-                                        <span style={{ fontSize: '0.84rem', fontWeight: isChildOpened ? 600 : 500, color: isChildOpened ? 'var(--ci-primary)' : 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                                          {childCat.title}
-                                        </span>
-                                      </div>
-                                      
-                                      {isChildOpened && (
-                                        <div
-                                          style={{ 
-                                            overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '0.1rem',
-                                            marginLeft: '0.85rem', paddingLeft: '0.85rem', borderLeft: '1px solid #dde3ea'
-                                          }}
-                                        >
-                                          {childCat.items.map(item => renderGuideItem(item))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-
-                                {subCat.items && subCat.items.map(item => renderGuideItem(item))}
-                              </div>
-                            )}
-                          </div>
+                          <button
+                            key={category.id}
+                            onClick={() => {
+                              setActivePage(item.id);
+                              window.scrollTo({ top: 0, behavior: 'instant' });
+                              if (isMobile) setIsOpen(false);
+                            }}
+                            className={`sidebar-guide-item ${isItemActive ? 'sidebar-item-active' : ''}`}
+                            style={{
+                              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                              cursor: 'pointer', padding: '0.58rem 0.7rem',
+                              background: isItemActive ? 'var(--ci-primary-light)' : 'transparent',
+                              border: 'none', borderRadius: 'var(--radius-md)',
+                              width: '100%', textAlign: 'left', transition: 'all 0.2s',
+                              fontFamily: 'inherit'
+                            }}
+                            onMouseEnter={e => { if (!isItemActive) e.currentTarget.style.background = 'var(--surface-border)'; }}
+                            onMouseLeave={e => { if (!isItemActive) e.currentTarget.style.background = 'transparent'; }}
+                          >
+                            <span style={{
+                              fontSize: '0.88rem',
+                              color: isItemActive ? 'var(--ci-primary)' : 'var(--text-primary)',
+                              fontWeight: isItemActive ? 600 : 500,
+                              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                            }}>
+                              {category.title}
+                            </span>
+                          </button>
                         );
-                      })}
-                    </div>
-                  )}
-                </div>
+                      }
+
+                      const hasActive = categoryContainsPage(category, activePage);
+                      return (
+                        <button
+                          key={category.id}
+                          type="button"
+                          className={`sidebar-drill-row ${hasActive ? 'is-parent-active' : ''}`}
+                          onClick={() => enterCategory(category.id)}
+                        >
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {category.title}
+                          </span>
+                          <ChevronRight size={15} className="sidebar-drill-chevron" />
+                        </button>
+                      );
+                    })}
+
+                    {/* 2단 패널 (대분류 내부 — 안 B: 소분류 있는 중분류만 > 드릴다운, 나머지는 섹션 라벨 + 문서 나열) */}
+                    {activeCategory && !activeSubCategory && (
+                      <>
+                        <button
+                          type="button"
+                          className="sidebar-drill-header"
+                          onClick={goBackNav}
+                          title="전체 메뉴로 돌아가기"
+                        >
+                          <ChevronLeft size={16} style={{ flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {activeCategory.title}
+                          </span>
+                        </button>
+
+                        {(activeCategory.items || []).map(item => renderGuideItem(item))}
+
+                        {(activeCategory.subCategories || []).map(subCat => {
+                          const hasChildCats = Boolean(subCat.childCategories && subCat.childCategories.length > 0);
+                          if (hasChildCats) {
+                            const hasActive = subCategoryContainsPage(subCat, activePage);
+                            return (
+                              <button
+                                key={subCat.id}
+                                type="button"
+                                className={`sidebar-drill-row ${hasActive ? 'is-parent-active' : ''}`}
+                                onClick={() => enterSubCategory(activeCategory.id, subCat.id)}
+                              >
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {subCat.title}
+                                </span>
+                                <ChevronRight size={15} className="sidebar-drill-chevron" />
+                              </button>
+                            );
+                          }
+
+                          return (
+                            <div key={subCat.id} className="sidebar-section-group">
+                              <div className="sidebar-section-label">{subCat.title}</div>
+                              {(subCat.items || []).map(item => renderGuideItem(item))}
+                            </div>
+                          );
+                        })}
+                      </>
+                    )}
+
+                    {/* 3단 패널 (중분류 내부 — 소분류 섹션 라벨 아래 문서 나열) */}
+                    {activeCategory && activeSubCategory && (
+                      <>
+                        <button
+                          type="button"
+                          className="sidebar-drill-header"
+                          onClick={goBackNav}
+                          title={`${activeCategory.title}(으)로 돌아가기`}
+                        >
+                          <ChevronLeft size={16} style={{ flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {activeSubCategory.title}
+                          </span>
+                        </button>
+
+                        {(activeSubCategory.items || []).map(item => renderGuideItem(item))}
+
+                        {(activeSubCategory.childCategories || []).map(childCat => (
+                          <div key={childCat.id} className="sidebar-section-group">
+                            <div className="sidebar-section-label">{childCat.title}</div>
+                            {(childCat.items || []).map(item => renderGuideItem(item))}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               );
-            })}
+            })()}
           </nav>
         </div>
 

@@ -1,4 +1,49 @@
 const CONSENT_VERSION = 'v1.0';
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const rateLimitStore = new Map();
+
+function getClientIp(req) {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  const realIp = req.headers?.['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim()) {
+    return realIp.trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip, nowMs = Date.now()) {
+  if (rateLimitStore.size > 500) {
+    for (const [key, timestamps] of rateLimitStore.entries()) {
+      const fresh = timestamps.filter((ts) => nowMs - ts < RATE_LIMIT_WINDOW_MS);
+      if (fresh.length === 0) {
+        rateLimitStore.delete(key);
+      } else {
+        rateLimitStore.set(key, fresh);
+      }
+    }
+  }
+
+  const prev = rateLimitStore.get(ip) || [];
+  const recent = prev.filter((ts) => nowMs - ts < RATE_LIMIT_WINDOW_MS);
+
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((RATE_LIMIT_WINDOW_MS - (nowMs - recent[0])) / 1000)
+    );
+    rateLimitStore.set(ip, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(nowMs);
+  rateLimitStore.set(ip, recent);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 const ALLOWED_CATEGORIES = [
   '내용 추가 요청',
   '설명 이해 어려움',
@@ -163,6 +208,16 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
   }
 
+  const clientIp = getClientIp(req);
+  const rateLimit = checkRateLimit(clientIp);
+  if (!rateLimit.allowed) {
+    res.setHeader('Retry-After', String(rateLimit.retryAfterSec));
+    return res.status(429).json({
+      ok: false,
+      error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
+    });
+  }
+
   let body = req.body;
   if (typeof body === 'string') {
     try {
@@ -255,7 +310,7 @@ export default async function handler(req, res) {
   if (!webhookUrl && !appsScriptUrl) {
     return res.status(503).json({
       ok: false,
-      error: '의견함 수신 환경변수(GOOGLE_CHAT_WEBHOOK_URL 또는 FEEDBACK_APPS_SCRIPT_URL)가 아직 설정되지 않았습니다.',
+      error: '의견함 서버 설정 오류가 발생했습니다. 관리자에게 문의해 주세요.',
     });
   }
 

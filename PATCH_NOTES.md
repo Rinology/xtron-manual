@@ -4,6 +4,23 @@
 
 ---
 
+## [2026-12-31] 마크다운/FAQ XSS 방어 강화, 의견함 API 요청 제한 및 에러 메시지 정리
+
+- **공통 HTML/URL 보안 필터 추가 (`src/utils/security.js`)**: `rehype-raw` 직후 실행되는 HAST 기반 XSS 정제 플러그인(`rehypeSafeHtml`), HTML 이스케이프(`escapeHtml`), 미디어 경로 검증(`sanitizeMediaSrc`)을 추가하고 `sanitizeUrl`에서 프로토콜 상대 URL(`//`) 차단을 강화했습니다.
+- **FAQ 및 가이드 본문 보안 강화 (`src/components/FaqBoard.jsx`, `src/components/GuideContent.jsx`)**: `rehypeSafeHtml` 필터를 적용하고 Mermaid `securityLevel`을 `'strict'`로 전환했으며, FAQ `[결론]` 텍스트 이스케이프 및 모든 `a`/`img` 링크·픽토그램 경로 검증을 일괄 적용했습니다.
+- **의견함 API 도배 방지 및 에러 메시지 정리 (`api/feedback.js`)**: IP당 1분 최대 5회 슬라이딩 윈도우 요청 제한(`429 Too Many Requests`, `Retry-After` 헤더)을 추가하고, 503 응답에서 내부 환경변수 키 이름 노출을 제거해 일반 설정 오류 안내 문구로 단순화했습니다.
+- **프로젝트 문서 최신화 및 역할별 에이전트 스킬 추가 (`README.md`, `readme_history.md`, `.agents/skills/`)**: `README.md` 이모티콘·구버전 예시 정리 및 최신 기능 동기화, `readme_history.md` 이력 기록, 5개 역할별 워크스페이스 스킬 템플릿(`security-auditor`, `manual-writer`, `manual-verifier`, `project-researcher`, `ux-ui-inspector`)을 추가했습니다.
+
+---
+
+## [2026-12-31] Vercel 스타일 드릴다운 사이드바(안 B), 5대 대분류 3단 IA 및 자동 변속 MD 2건 추가
+
+- **Vercel 스타일 3단 드릴다운 사이드바 (`src/components/Sidebar.jsx`, `src/index.css`)**: 기존 아코디언 트리를 슬라이드 전환 드릴다운(안 B: 소분류가 있는 중분류만 `>` 진입, 나머지는 섹션 라벨 + 문서 즉시 나열)으로 개편했습니다. 상단 `< 상위 메뉴명` 뒤로가기 바와 검색/자가진단봇/URL 해시 자동 경로 동기화를 지원합니다.
+- **Google Sheets `AS-manual` 5대 대분류 + 3단 세분화 IA 반영**: `분류4` 열 추가 없이 기존 `ItemID`를 100% 유지하면서, `교체 가이드` 통합(중분류 5개), `상황별 해결방법` 통합(중분류 11개: `전원` / `배터리 · 충전` / `계기판 · 에러코드` / `라이트` 등 완전 분리), `기어 변속` 3단(`물리 기어` / `자동 변속`) 개편을 완료했습니다.
+- **자동 변속 신규 MD 2건 및 물리 기어 안내 보강 (`src/data/markdown/basic/`)**: `gear-auto-mode.md`(자동 모드 전환 방법), `gear-auto-manual.md`(자동 변속기 수동 조작 방법) 초안을 추가하고, `gear-guide.md` 상단에 물리 레버 모델 구분 1줄 안내를 보강했습니다.
+
+---
+
 ## [2026-12-31] XTRON PRO 실사 기반 단색 SVG 픽토그램 4종 및 보증 카드 적용안 A 반영
 
 - **실사 기반 단색 SVG 픽토그램 4종 추가 (`public/icons/pictograms/*.svg`)**: XTRON PRO 실사 외형을 반영한 `frame-xtron.svg`(아치형 접이식 프레임), `battery-motor-ktx.svg`(KTX형 슬랜트 배터리·리어 허브 모터), `controller-xtron.svg`(알루미늄 방열판 컨트롤러·방수 커넥터), `consumables-bolt.svg`(볼트·육각 너트)를 Vercel 정적 자산(각 0.5~1.5KB, `viewBox="0 0 64 64"`, `#0f172a`)으로 추가했습니다.
