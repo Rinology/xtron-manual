@@ -11,30 +11,8 @@ import mermaid from 'mermaid';
 import { useGuides } from '../context/GuideContext';
 import { sanitizeUrl, sanitizeMediaSrc, escapeHtml, rehypeSafeHtml } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
-import warrantyPolicyMd from '../data/markdown/basic/warranty-policy.md?raw';
+import { WarrantyCardsTabs } from './WarrantyPolicyGuide';
 
-const extractWarrantyGridBlock = (md) => {
-  const source = md || '';
-  const start = source.indexOf('<div class="warranty-grid">');
-  if (start === -1) return '';
-  const tagRegex = /<\/?div\b[^>]*>/gi;
-  tagRegex.lastIndex = start;
-  let depth = 0;
-  let match;
-  while ((match = tagRegex.exec(source)) !== null) {
-    if (match[0].startsWith('</')) {
-      depth -= 1;
-      if (depth === 0) {
-        return source.slice(start, match.index + match[0].length);
-      }
-    } else {
-      depth += 1;
-    }
-  }
-  return '';
-};
-
-const WARRANTY_CARD_BLOCK = extractWarrantyGridBlock(warrantyPolicyMd);
 const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
 
 const REMARK_PLUGINS = [remarkGfm];
@@ -115,10 +93,8 @@ const preprocessFaqAnswer = (rawText, isMobile = false) => {
     (_, conclusion) => `\n\n<div class="faq-conclusion"><span class="faq-conclusion-badge">핵심</span><span class="faq-conclusion-text">${escapeHtml(conclusion.trim())}</span></div>\n\n`
   );
 
-  // 0-1. [보증카드] / [정품등록버튼] 단축 태그 (시트 내 HTML 없이 본문 보증카드 동일 렌더링)
-  if (WARRANTY_CARD_BLOCK) {
-    processed = processed.replace(/^[ \t]*\[보증카드\][ \t]*$/gm, `\n\n${WARRANTY_CARD_BLOCK}\n\n`);
-  }
+  // 0-1. [보증카드] / [정품등록버튼] 단축 태그 (시트 내 HTML 없이 본문 탭·큰 픽토그램 보증카드 동일 렌더링)
+  processed = processed.replace(/^[ \t]*\[보증카드\][ \t]*$/gm, '\n\n<div class="faq-warranty-cards-slot"></div>\n\n');
   processed = processed.replace(/\[정품등록버튼\]/g, WARRANTY_REGISTER_BTN);
 
   // 1. [표] ... [/표] 블록 변환 (대괄호 필수: 일반 텍스트 내 '표' 단어와의 오작동 방지)
@@ -562,7 +538,13 @@ const MarkdownComponents = {
       />
     );
   },
-  video: ({ node, src }) => <VideoPlayer src={resolveMediaUrl(src)} />
+  video: ({ node, src }) => <VideoPlayer src={resolveMediaUrl(src)} />,
+  div: ({ node, className, children, ...props }) => {
+    if (typeof className === 'string' && className.includes('faq-warranty-cards-slot')) {
+      return <WarrantyCardsTabs compact />;
+    }
+    return <div className={className} {...props}>{children}</div>;
+  }
 };
 
 function FaqBoard({ activePage, setActivePage }) {

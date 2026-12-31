@@ -12,6 +12,7 @@ import AudioReferencePlayer from './AudioReferencePlayer';
 import LcdInteractiveGuide from './LcdInteractiveGuide';
 import MaintenanceCycleGuide from './MaintenanceCycleGuide';
 import ManualDownloadsGuide from './ManualDownloadsGuide';
+import WarrantyPolicyGuide from './WarrantyPolicyGuide';
 import ResolutionFooter from './ResolutionFooter';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
@@ -437,9 +438,10 @@ function GuideContent({ activePage, setActivePage }) {
   const isInteractiveLcd = guide?.id === 'lcd-interactive-test';
   const isMaintenanceCycle = guide?.id === 'maintenance-cycle' || cleanFile.endsWith('maintenance-cycle.md');
   const isDownloadsGuide = guide?.id === 'downloads' || cleanFile.endsWith('downloads.md');
+  const isWarrantyPolicy = guide?.id === 'warranty-policy' || cleanFile.endsWith('warranty-policy.md');
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
-    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isDownloadsGuide);
+    : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isDownloadsGuide && !isWarrantyPolicy);
 
   const renderedMarkdown = useMemo(() => {
     if (!markdownContent) return null;
@@ -602,6 +604,8 @@ function GuideContent({ activePage, setActivePage }) {
           <MaintenanceCycleGuide />
         ) : isDownloadsGuide ? (
           <ManualDownloadsGuide markdown={markdownContent} />
+        ) : isWarrantyPolicy ? (
+          <WarrantyPolicyGuide />
         ) : guide.markdownFile ? (
           <div className="markdown-body">
             {renderedMarkdown}
