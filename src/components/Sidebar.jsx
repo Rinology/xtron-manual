@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
-import { ChevronRight, ChevronLeft, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Wrench } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronLeft, FileText, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Wrench } from 'lucide-react';
 
 function SidebarTooltip({ text, visible }) {
   return (
@@ -35,6 +35,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
   const isFaqActive = activePage === 'faq' || Boolean(activePage && faqItems && faqItems.some(f => f.id.toLowerCase() === activePage.toLowerCase()));
   const [navStack, setNavStack] = useState([]); // [] | [catId] | [catId, subId]
   const [navDirection, setNavDirection] = useState(1); // 1: 진입, -1: 뒤로
+  const [collapsedChildGroups, setCollapsedChildGroups] = useState({}); // 분류3 접기 상태 (기본 펼침)
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   
   // 퀵링크 팝업 상태
@@ -67,7 +68,21 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // 특정 activePage가 속한 드릴다운 경로([catId] 또는 [catId, subId]) 탐색
+  const countSubItems = (sub) => {
+    if (!sub) return 0;
+    const direct = (sub.items || []).length;
+    const nested = (sub.childCategories || []).reduce((acc, cc) => acc + ((cc.items || []).length), 0);
+    return direct + nested;
+  };
+
+  const countCategoryItems = (cat) => {
+    if (!cat) return 0;
+    const direct = (cat.items || []).length;
+    const nested = (cat.subCategories || []).reduce((acc, sub) => acc + countSubItems(sub), 0);
+    return direct + nested;
+  };
+
+  // 특정 activePage가 속한 드릴다운 경로([catId] 또는 [catId, subId]) 탐색 (폴더 통일형)
   const findPageNavStack = (categories, pageId) => {
     if (!pageId || !categories) return [];
     for (const cat of categories) {
@@ -78,13 +93,10 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
         return isSingleDirect ? [] : [cat.id];
       }
       for (const sub of subs) {
-        const subItems = sub.items || [];
-        const childCats = sub.childCategories || [];
-        const hasChildren = childCats.length > 0;
-        if (subItems.some(it => it.id === pageId)) {
-          return hasChildren ? [cat.id, sub.id] : [cat.id];
+        if ((sub.items || []).some(it => it.id === pageId)) {
+          return [cat.id, sub.id];
         }
-        for (const child of childCats) {
+        for (const child of (sub.childCategories || [])) {
           if ((child.items || []).some(it => it.id === pageId)) {
             return [cat.id, sub.id];
           }
@@ -137,32 +149,14 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
   const renderGuideItem = (item) => {
     const isItemActive = activePage === item.id;
     return (
-      <button 
+      <button
         key={item.id}
         title={item.title}
-        className={`sidebar-guide-item ${isItemActive ? 'sidebar-item-active' : ''}`}
+        className={`sidebar-guide-item sidebar-doc-row ${isItemActive ? 'sidebar-item-active is-active' : ''}`}
         onClick={() => {
           setActivePage(item.id);
           window.scrollTo({ top: 0, behavior: 'instant' });
           if (isMobile) setIsOpen(false);
-        }}
-        style={{
-          display: 'flex', alignItems: 'center',
-          gap: '0.75rem', padding: '0.52rem 0.7rem', 
-          borderRadius: 'var(--radius-md)',
-          color: isItemActive ? 'var(--ci-primary)' : 'var(--text-primary)',
-          background: isItemActive ? 'var(--ci-primary-light)' : 'transparent',
-          border: 'none', cursor: 'pointer', textAlign: 'left', 
-          width: '100%', fontFamily: 'inherit', 
-          fontSize: '0.85rem', 
-          fontWeight: isItemActive ? 600 : 400,
-          whiteSpace: 'nowrap', transition: 'all 0.2s',
-        }}
-        onMouseEnter={e => {
-           if(!isItemActive) e.currentTarget.style.background = 'var(--surface-border)';
-        }}
-        onMouseLeave={e => {
-           if(!isItemActive) e.currentTarget.style.background = 'transparent';
         }}
       >
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</span>
@@ -533,7 +527,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
             </div>
           </div>
 
-          {/* Navigation Categories — Vercel 스타일 3단 드릴다운 사이드바 (안 B) */}
+          {/* Navigation Categories — Vercel 스타일 3단 드릴다운 사이드바 (폴더 통일형) */}
           <nav className="custom-scrollbar" style={{ display: isOpen ? 'flex' : 'none', flexDirection: 'column', flex: 1, padding: '0 0.85rem', overflowY: 'auto', overflowX: 'hidden', position: 'relative' }}>
             {(() => {
               const categories = guidesData?.categories || [];
@@ -558,7 +552,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: navDirection * -20 }}
                     transition={{ duration: 0.16, ease: 'easeOut' }}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', paddingBottom: '0.75rem' }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '0.18rem', paddingBottom: '0.85rem' }}
                   >
                     {/* 루트 패널 (1단: 대분류 목록) */}
                     {!activeCategory && categories.map(category => {
@@ -572,29 +566,15 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                         return (
                           <button
                             key={category.id}
+                            type="button"
                             onClick={() => {
                               setActivePage(item.id);
                               window.scrollTo({ top: 0, behavior: 'instant' });
                               if (isMobile) setIsOpen(false);
                             }}
-                            className={`sidebar-guide-item ${isItemActive ? 'sidebar-item-active' : ''}`}
-                            style={{
-                              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                              cursor: 'pointer', padding: '0.58rem 0.7rem',
-                              background: isItemActive ? 'var(--ci-primary-light)' : 'transparent',
-                              border: 'none', borderRadius: 'var(--radius-md)',
-                              width: '100%', textAlign: 'left', transition: 'all 0.2s',
-                              fontFamily: 'inherit'
-                            }}
-                            onMouseEnter={e => { if (!isItemActive) e.currentTarget.style.background = 'var(--surface-border)'; }}
-                            onMouseLeave={e => { if (!isItemActive) e.currentTarget.style.background = 'transparent'; }}
+                            className={`sidebar-guide-item sidebar-doc-row sidebar-root-doc ${isItemActive ? 'sidebar-item-active is-active' : ''}`}
                           >
-                            <span style={{
-                              fontSize: '0.88rem',
-                              color: isItemActive ? 'var(--ci-primary)' : 'var(--text-primary)',
-                              fontWeight: isItemActive ? 600 : 500,
-                              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                            }}>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {category.title}
                             </span>
                           </button>
@@ -602,6 +582,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                       }
 
                       const hasActive = categoryContainsPage(category, activePage);
+                      const docCount = countCategoryItems(category);
                       return (
                         <button
                           key={category.id}
@@ -612,80 +593,125 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {category.title}
                           </span>
-                          <ChevronRight size={15} className="sidebar-drill-chevron" />
+                          <span className="sidebar-drill-meta">
+                            <span className="sidebar-doc-count" title={`문서 ${docCount}개`}>
+                              <FileText size={11} strokeWidth={2} />
+                              <span>{docCount}</span>
+                            </span>
+                            <ChevronRight size={14} className="sidebar-drill-chevron" />
+                          </span>
                         </button>
                       );
                     })}
 
-                    {/* 2단 패널 (대분류 내부 — 안 B: 소분류 있는 중분류만 > 드릴다운, 나머지는 섹션 라벨 + 문서 나열) */}
+                    {/* 2단 패널 (폴더 통일형: 모든 중분류를 > 폴더 행으로 통일) */}
                     {activeCategory && !activeSubCategory && (
                       <>
-                        <button
-                          type="button"
-                          className="sidebar-drill-header"
-                          onClick={goBackNav}
-                          title="전체 메뉴로 돌아가기"
-                        >
-                          <ChevronLeft size={16} style={{ flexShrink: 0 }} />
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {activeCategory.title}
-                          </span>
-                        </button>
+                        <div className="sidebar-drill-header-wrap">
+                          <button
+                            type="button"
+                            className="sidebar-drill-header"
+                            onClick={goBackNav}
+                            title="전체 메뉴로 돌아가기"
+                          >
+                            <ChevronLeft size={16} style={{ flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {activeCategory.title}
+                            </span>
+                          </button>
+                        </div>
 
-                        {(activeCategory.items || []).map(item => renderGuideItem(item))}
+                        {(activeCategory.items || []).length > 0 && (
+                          <div className="sidebar-section-items sidebar-direct-items">
+                            {(activeCategory.items || []).map(item => renderGuideItem(item))}
+                          </div>
+                        )}
 
                         {(activeCategory.subCategories || []).map(subCat => {
-                          const hasChildCats = Boolean(subCat.childCategories && subCat.childCategories.length > 0);
-                          if (hasChildCats) {
-                            const hasActive = subCategoryContainsPage(subCat, activePage);
-                            return (
-                              <button
-                                key={subCat.id}
-                                type="button"
-                                className={`sidebar-drill-row ${hasActive ? 'is-parent-active' : ''}`}
-                                onClick={() => enterSubCategory(activeCategory.id, subCat.id)}
-                              >
-                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {subCat.title}
-                                </span>
-                                <ChevronRight size={15} className="sidebar-drill-chevron" />
-                              </button>
-                            );
-                          }
-
+                          const hasActive = subCategoryContainsPage(subCat, activePage);
+                          const subCount = countSubItems(subCat);
                           return (
-                            <div key={subCat.id} className="sidebar-section-group">
-                              <div className="sidebar-section-label">{subCat.title}</div>
-                              {(subCat.items || []).map(item => renderGuideItem(item))}
-                            </div>
+                            <button
+                              key={subCat.id}
+                              type="button"
+                              className={`sidebar-drill-row ${hasActive ? 'is-parent-active' : ''}`}
+                              onClick={() => enterSubCategory(activeCategory.id, subCat.id)}
+                            >
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {subCat.title}
+                              </span>
+                              <span className="sidebar-drill-meta">
+                                <span className="sidebar-doc-count" title={`문서 ${subCount}개`}>
+                                  <FileText size={11} strokeWidth={2} />
+                                  <span>{subCount}</span>
+                                </span>
+                                <ChevronRight size={14} className="sidebar-drill-chevron" />
+                              </span>
+                            </button>
                           );
                         })}
                       </>
                     )}
 
-                    {/* 3단 패널 (중분류 내부 — 소분류 섹션 라벨 아래 문서 나열) */}
+                    {/* 3단 패널 (중분류 내부: Sticky 헤더 + 브레드크럼 + 굵은 분류3 섹션 헤더) */}
                     {activeCategory && activeSubCategory && (
                       <>
-                        <button
-                          type="button"
-                          className="sidebar-drill-header"
-                          onClick={goBackNav}
-                          title={`${activeCategory.title}(으)로 돌아가기`}
-                        >
-                          <ChevronLeft size={16} style={{ flexShrink: 0 }} />
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {activeSubCategory.title}
-                          </span>
-                        </button>
+                        <div className="sidebar-drill-header-wrap">
+                          <div className="sidebar-drill-breadcrumb">{activeCategory.title}</div>
+                          <button
+                            type="button"
+                            className="sidebar-drill-header"
+                            onClick={goBackNav}
+                            title={`${activeCategory.title}(으)로 돌아가기`}
+                          >
+                            <ChevronLeft size={16} style={{ flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {activeSubCategory.title}
+                            </span>
+                          </button>
+                        </div>
 
-                        {(activeSubCategory.items || []).map(item => renderGuideItem(item))}
-
-                        {(activeSubCategory.childCategories || []).map(childCat => (
-                          <div key={childCat.id} className="sidebar-section-group">
-                            <div className="sidebar-section-label">{childCat.title}</div>
-                            {(childCat.items || []).map(item => renderGuideItem(item))}
+                        {(activeSubCategory.items || []).length > 0 && (
+                          <div className="sidebar-direct-items">
+                            {(activeSubCategory.items || []).map(item => renderGuideItem(item))}
                           </div>
-                        ))}
+                        )}
+
+                        {(activeSubCategory.childCategories || []).map((childCat, idx) => {
+                          const childCount = (childCat.items || []).length;
+                          const isFirstGroup = idx === 0 && (activeSubCategory.items || []).length === 0;
+                          const isCollapsed = Boolean(collapsedChildGroups[childCat.id]);
+                          return (
+                            <div
+                              key={childCat.id}
+                              className={`sidebar-section-group ${isFirstGroup ? 'is-first' : ''} ${isCollapsed ? 'is-collapsed' : ''}`}
+                            >
+                              <button
+                                type="button"
+                                className="sidebar-section-btn"
+                                aria-expanded={!isCollapsed}
+                                onClick={() => setCollapsedChildGroups(prev => ({
+                                  ...prev,
+                                  [childCat.id]: !prev[childCat.id]
+                                }))}
+                              >
+                                <span className="sidebar-section-btn-left">
+                                  <ChevronDown size={13} className="sidebar-section-chevron" />
+                                  <span className="sidebar-section-title">{childCat.title}</span>
+                                </span>
+                                <span className="sidebar-doc-count" title={`문서 ${childCount}개`}>
+                                  <FileText size={11} strokeWidth={2} />
+                                  <span>{childCount}</span>
+                                </span>
+                              </button>
+                              {!isCollapsed && (
+                                <div className="sidebar-section-items">
+                                  {(childCat.items || []).map(item => renderGuideItem(item))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </>
                     )}
                   </motion.div>

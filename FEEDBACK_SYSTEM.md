@@ -22,47 +22,47 @@ flowchart LR
     User["고객 (웹 브라우저)"] --> Modal["FeedbackModal.jsx<br/>(동의서 v1.0 · 현재 페이지/진단경로 자동 첨부)"]
     Modal -->|"POST /api/feedback"| Api["Vercel Serverless<br/>api/feedback.js"]
     Api -->|"cardsV2 웹훅"| Chat["Google Chat 스페이스<br/>(관리자 실시간 알림)"]
-    Api -->|"JSON + Secret"| GAS["Google Apps Script<br/>feedback-apps-script.gs"]
-    GAS --> Sheet["별도 스프레드시트 (AS메뉴얼 의견)<br/>Feedbacks · ChangeLogs · ConsentPolicies"]
+    Api -->|"JSON + Secret"| GAS["전역 Google Apps Script<br/>feedback-apps-script.gs"]
+    GAS --> Sheet["별도 스프레드시트 (AS메뉴얼 의견)<br/>의견목록 · 처리이력 · 동의정책"]
     Sheet --> AppSheet["AppSheet 관리자 앱<br/>(상태 변경 · 변경 이력 추적)"]
 ```
 
 ---
 
-## 2. 관계형 시트 구조 (`AS메뉴얼 의견` · AppSheet 대응)
+## 2. 관계형 시트 구조 (`AS메뉴얼 의견` · 한글 컬럼 헤더 · AppSheet 대응)
 
-세 시트 모두 **1행 컬럼 헤더 고정**, 헤더 배경색(`#E2E8F0`), 드롭다운 데이터 유효성 검사가 적용되어 있습니다.
+세 시트 모두 **1행 한글 컬럼 헤더 고정**, 헤더 배경색(`#E2E8F0`), 드롭다운 데이터 유효성 검사가 적용됩니다.
+`scripts/feedback-apps-script.gs`는 한글/영문 시트명(`의견목록`/`Feedbacks`, `처리이력`/`ChangeLogs`, `동의정책`/`ConsentPolicies`)을 모두 자동 인식합니다.
 
-### ① `Feedbacks` (PK: `FeedbackID`)
+### 1) `의견목록` (기존 `Feedbacks`, PK: `의견ID`, FK: `동의버전`)
 고객이 접수한 의견 원본과 현재 처리 상태를 관리합니다.
-* **주요 컬럼**:
-  * 식별/접수: `FeedbackID`(`FB-YYYYMMDD-XXXXXX`), `CreatedAt`(KST), `Category`
-  * 자동 컨텍스트: `PageContext`(의견 남긴 페이지), `WizardPath`(최근 자가진단 선택 경로)
-  * 내용: `Title`, `Content`, `ModelName`
-  * 작성자/동의: `SubmitterName`, `SubmitterEmail`, `SubmitterPhone`, `PrivacyConsent`(`TRUE`/`FALSE`), `ConsentVersion`(`v1.0`), `ConsentAt`
-  * 처리 관리: `Status`, `TargetSheet`, `TargetID`, `Assignee`, `UpdatedAt`
-* **`Category` 드롭다운**: `내용 추가 요청`, `설명 이해 어려움`, `오류·오타 제보`, `부품·호환 문의`, `기타 의견`
-* **`Status` 드롭다운**: `접수됨` → `검토중` → `반영예정` → `AI초안완료` → `반영완료` / `보류`
-* **`TargetSheet` 드롭다운**: `AS-manual`, `자가진단봇`, `FAQ`, `MD문서`, `UI/코드`, `해당없음`
+* **컬럼 헤더 (19열, API payload 순서 일치)**:
+  * 식별/접수: `의견ID`(PK, `FB-YYYYMMDD-XXXXXX`), `접수일시`(KST), `의견유형`
+  * 자동 컨텍스트: `접수페이지`(의견 남긴 페이지), `자가진단경로`(최근 자가진단 선택 경로)
+  * 내용: `제목`(AppSheet Label 권장), `의견내용`, `모델명`
+  * 작성자/동의: `작성자명`, `이메일`, `연락처`, `개인정보동의`(`TRUE`/`FALSE`), `동의버전`(FK -> `동의정책.동의버전`, `v1.0`), `동의일시`
+  * 처리 관리: `처리상태`, `대상시트`, `대상항목ID`, `담당자`, `최종수정일시`
+* **`의견유형` 드롭다운**: `내용 추가 요청`, `설명 이해 어려움`, `오류·오타 제보`, `부품·호환 문의`, `기타 의견`
+* **`처리상태` 드롭다운**: `접수됨` -> `검토중` -> `반영예정` -> `AI초안완료` -> `반영완료` / `보류`
+* **`대상시트` 드롭다운**: `AS-manual`, `자가진단봇`, `FAQ`, `MD문서`, `UI/코드`, `해당없음`
 
-### ② `ChangeLogs` (PK: `LogID`, FK: `FeedbackID` → `Feedbacks`)
+### 2) `처리이력` (기존 `ChangeLogs`, PK: `이력ID`, FK: `의견ID`)
 관리자나 AI 에이전트가 의견을 바탕으로 **기존 내용을 변경하거나 신규 내용을 추가한 이력**을 누적 기록합니다.
-* **주요 컬럼**:
-  * `LogID`(`LOG-YYYYMMDD-XXXXXX`), `FeedbackID`, `ChangedAt`
-  * `ActorType` 드롭다운: `관리자`, `AI에이전트`, `시스템`
-  * `ActorName`, `ActionType`(`접수`, `상태변경`, `기존내용수정`, `신규내용추가`, `검토메모`, `반영완료`)
-  * `PrevStatus`, `NewStatus`, `TargetSheet`, `TargetID`, `ChangeSummary`, `DiffOrReference`
-* **이력 기록 규칙**: AI 에이전트나 관리자가 `FeedbackID` 건을 처리할 때는 `Feedbacks.Status`를 갱신함과 동시에 `ChangeLogs`에 1행을 추가해 누가(`관리자`/`AI에이전트`) 무엇을 바꿨는지 남깁니다.
+* **컬럼 헤더 (12열)**:
+  * `이력ID`(PK, `LOG-YYYYMMDD-XXXXXX`), `의견ID`(FK -> `의견목록.의견ID`), `변경일시`
+  * `처리자구분`(`관리자`, `AI에이전트`, `시스템`), `처리자명`, `작업유형`(`접수`, `상태변경`, `기존내용수정`, `신규내용추가`, `검토메모`, `반영완료`)
+  * `이전상태`, `변경상태`, `대상시트`, `대상항목ID`, `변경요약`, `참고자료`
+* **이력 기록 규칙**: AI 에이전트나 관리자가 `의견ID` 건을 처리할 때는 `의견목록.처리상태`를 갱신함과 동시에 `처리이력`에 1행을 추가해 누가(`관리자`/`AI에이전트`) 무엇을 바꿨는지 남깁니다.
 
-### ③ `ConsentPolicies` (PK: `ConsentVersion`)
+### 3) `동의정책` (기존 `ConsentPolicies`, PK: `동의버전`)
 개인정보 수집·이용 동의서 문구와 버전을 관리합니다.
-* **주요 컬럼**: `ConsentVersion`, `EffectiveDate`, `Purpose`, `CollectedItems`, `RetentionPeriod`, `SummaryText`
+* **컬럼 헤더 (6열)**: `동의버전`(PK), `시행일`, `수집목적`, `수집항목`, `보유기간`, `동의서전문`
 * 현재 `v1.0` 정책 행이 등록되어 있습니다.
 
 ### AppSheet 연결 팁
-1. `Feedbacks`: Key = `FeedbackID`, Label = `Title`
-2. `ChangeLogs`: Key = `LogID`, `FeedbackID` 컬럼 타입을 **`Ref` (`Source table: Feedbacks`)**로 지정 → 상세 화면 하단에 변경 이력(`Related ChangeLogs`)이 자동 노출됩니다.
-3. `ConsentPolicies`: Key = `ConsentVersion` (`Feedbacks.ConsentVersion`을 `Ref`로 연결 가능)
+1. `의견목록`: Key = `의견ID`, Label = `제목`, `동의버전` = `Ref (Source table: 동의정책)`
+2. `처리이력`: Key = `이력ID`, `의견ID` 컬럼 타입을 **`Ref` (`Source table: 의견목록`)**로 지정 -> 상세 화면 하단에 변경 이력(`Related 처리이력s`)이 자동 노출됩니다.
+3. `동의정책`: Key = `동의버전`
 
 ---
 
@@ -80,14 +80,21 @@ git pull origin feature/full-guides
 3. **Google Chat 스페이스 웹훅 주소** (관리자 실시간 `cardsV2` 알림 발송용)
 4. **인증 시크릿** *(선택 권장)* — 서버 API와 Apps Script 간 요청 검증용 비밀번호
 
-### 2) Google Apps Script 배포 (최초 1회)
-1. `AS메뉴얼 의견` 스프레드시트 상단 메뉴 → **[확장 프로그램] → [Apps Script]**
+### 2) 전역 Google Apps Script 배포 (최초 1회)
+1. `https://script.google.com` 에서 **[새 프로젝트]** 생성 (전역/Standalone 배포)
 2. [scripts/feedback-apps-script.gs](./scripts/feedback-apps-script.gs) 내용을 그대로 붙여넣기
-3. *(선택 권장)* [프로젝트 설정] → [스크립트 속성]에 서버와 동일한 인증 시크릿 추가
-4. **[배포] → [새 배포] → 유형: [웹 앱]**
+3. 상단 `SPREADSHEET_URL` 상수에 실제 `AS메뉴얼 의견` 스프레드시트 주소(또는 시트 ID) 입력 *(스크립트 속성 `FEEDBACK_SPREADSHEET_URL`로 분리 가능)*
+4. **보안 토큰 필수 설정 (Fail-Closed)**:
+   * 에디터 상단에서 `generateWebhookSecret` 함수 실행 -> 실행 로그에 출력된 48자 토큰 복사
+   * **[프로젝트 설정] -> [스크립트 속성]**에 키 `FEEDBACK_WEBHOOK_SECRET`, 값에 복사한 토큰 등록
+   * Vercel 환경변수 및 로컬 `.env`의 `FEEDBACK_WEBHOOK_SECRET`에도 동일한 토큰 등록
+   * *(미설정 또는 16자 미만이면 보안상 모든 POST 요청이 자동 거부됩니다.)*
+5. **한글 컬럼 헤더·드롭다운 적용 (기존 시트 전환 시 1회 실행)**:
+   * 에디터 상단에서 `setupKoreanHeadersAndValidation` 함수 실행 (기존 2행 이후 데이터 유지, 1행 헤더와 드롭다운만 갱신)
+6. **[배포] -> [새 배포] -> 유형: [웹 앱]**
    * 다음 사용자 권한으로 실행: `나`
    * 액세스 권한이 있는 사용자: `모든 사용자`
-5. 발급된 `.../exec` 주소를 로컬 `.env` 및 Vercel 환경설정에 입력
+7. 발급된 `.../exec` 주소를 로컬 `.env` 및 Vercel 환경설정에 입력
 
 ### 3) Google Chat 스페이스 웹훅 발급 (최초 1회)
 1. 알림 받을 Google Chat 스페이스 이름 클릭 → **[앱 및 통합] → [웹훅 관리]**
