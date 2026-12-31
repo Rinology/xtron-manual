@@ -417,41 +417,142 @@ function BikePartsViewer({ setActivePage }) {
                 alignItems: 'start',
               }}
             >
-              {/* 자주 발생하는 문제 */}
+              {/* 자주 발생하는 문제 (클릭 시 해당 해결 가이드로 즉시 이동) */}
               <div
                 style={{
                   background: '#f8fafc',
                   borderRadius: 'var(--radius-md)',
-                  padding: '1rem 1.15rem',
+                  padding: '1rem 1.05rem',
                 }}
               >
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.4rem',
-                    fontSize: '0.85rem',
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                    marginBottom: '0.6rem',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    marginBottom: '0.7rem',
                   }}
                 >
-                  <AlertCircle size={15} color="var(--ci-primary)" />
-                  이 부위에서 자주 발생하는 문제
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      fontSize: '0.85rem',
+                      fontWeight: 700,
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <AlertCircle size={15} color="var(--ci-primary)" />
+                    이 부위에서 자주 발생하는 문제
+                  </span>
+                  <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                    눌러서 바로 해결
+                  </span>
                 </div>
-                <ul
-                  style={{
-                    margin: 0,
-                    paddingLeft: '1.15rem',
-                    fontSize: '0.85rem',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.65,
-                  }}
-                >
-                  {selectedPart.symptoms.map((sym, idx) => (
-                    <li key={idx}>{sym}</li>
-                  ))}
-                </ul>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  {selectedPart.symptoms.map((sym, idx) => {
+                    const isObj = typeof sym === 'object' && sym !== null;
+                    const text = isObj ? sym.text : sym;
+                    const targetGuideId = isObj ? sym.guideId : null;
+                    const actionLabel = (isObj && sym.actionLabel) ? sym.actionLabel : '해결 보기';
+
+                    const matchedGuide = targetGuideId
+                      ? (allGuideItems || []).find((item) => item.id === targetGuideId)
+                      : null;
+                    const fallbackGuideRef = selectedPart.guides.find((g) =>
+                      (allGuideItems || []).some((item) => item.id === g.id)
+                    );
+                    const finalGuideId = matchedGuide
+                      ? matchedGuide.id
+                      : fallbackGuideRef
+                        ? fallbackGuideRef.id
+                        : targetGuideId;
+                    const guideTitle = matchedGuide
+                      ? matchedGuide.title.replace(/^ㄴ\s*/, '')
+                      : null;
+
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          if (finalGuideId && (allGuideItems || []).some((item) => item.id === finalGuideId)) {
+                            setActivePage(finalGuideId);
+                          }
+                        }}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '0.65rem',
+                          textAlign: 'left',
+                          padding: '0.68rem 0.85rem',
+                          borderRadius: '8px',
+                          border: '1px solid var(--surface-border)',
+                          background: '#ffffff',
+                          cursor: 'pointer',
+                          fontFamily: 'inherit',
+                          transition: 'border-color 0.15s ease, background 0.15s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--ci-primary)';
+                          e.currentTarget.style.background = 'rgba(47, 98, 134, 0.04)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--surface-border)';
+                          e.currentTarget.style.background = '#ffffff';
+                        }}
+                      >
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: '0.84rem',
+                              fontWeight: 600,
+                              color: 'var(--text-primary)',
+                              lineHeight: 1.4,
+                              wordBreak: 'keep-all',
+                            }}
+                          >
+                            {text}
+                          </div>
+                          {guideTitle && (
+                            <div
+                              style={{
+                                fontSize: '0.74rem',
+                                color: '#64748b',
+                                marginTop: '0.18rem',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              → {guideTitle}
+                            </div>
+                          )}
+                        </div>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.15rem',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            color: 'var(--ci-primary)',
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {actionLabel}
+                          <ChevronRight size={15} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* 관련 매뉴얼 및 해결 가이드 */}

@@ -9,9 +9,9 @@ const PART_DETAILS = {
     category: '조작부',
     summary: '전원 ON/OFF, PAS 어시스트 단계 조절, 주행 정보 및 라이트 제어를 담당하는 핵심 조작부입니다.',
     symptoms: [
-      '전원 버튼을 눌러도 화면이 켜지지 않음',
-      '주행 모드 / 도보 모드 / 크루즈 설정 방법',
-      '전조등 및 계기판 백라이트 점등 방법',
+      { text: '전원 버튼을 눌러도 화면이 켜지지 않음', guideId: 'error-power-1', actionLabel: '해결 보기' },
+      { text: '주행 모드 / 도보 모드 / 크루즈 설정 방법', guideId: 'lcd-display-mode', actionLabel: '설정 보기' },
+      { text: '전조등 및 계기판 백라이트 점등 방법', guideId: 'lcd-light', actionLabel: '조작 보기' },
     ],
     guides: [
       { id: 'lcd-power', fallbackTitle: '전원 켜기/끄기' },
@@ -29,8 +29,8 @@ const PART_DETAILS = {
     category: '등화장치',
     summary: '야간 주행 시 시야를 확보하는 LED 전조등입니다. LCD 조작부의 ▲ 버튼을 길게 눌러 점등합니다.',
     symptoms: [
-      '전조등 켜고 끄는 방법을 모르겠음',
-      '야간 주행 시 계기판 백라이트와 함께 점등',
+      { text: '전조등 켜고 끄는 방법을 모르겠음', guideId: 'lcd-light', actionLabel: '조작 보기' },
+      { text: '야간 주행 시 계기판 백라이트와 함께 점등', guideId: 'lcd-light', actionLabel: '조작 보기' },
     ],
     guides: [
       { id: 'lcd-light', fallbackTitle: '전조등/백라이트 켜기' },
@@ -45,9 +45,9 @@ const PART_DETAILS = {
     category: '전원/충전',
     summary: '프레임 중앙에 장착된 탈착식 리튬이온 배터리입니다. 열쇠 잠금 상태 및 커넥터(4핀/6핀) 확인이 중요합니다.',
     symptoms: [
-      '전원이 켜지지 않음 (Error 01 / 열쇠 잠금 확인)',
-      '배터리 분리·장착 및 4핀/6핀 커넥터 구분',
-      '올바른 충전 순서 및 겨울철 장기 보관법',
+      { text: '전원이 켜지지 않음 (배터리 결합·열쇠 잠금 확인)', guideId: 'error-power-1', actionLabel: '해결 보기' },
+      { text: '배터리 분리·장착 및 4핀/6핀 커넥터 구분', guideId: 'battery-ktx-4pin', actionLabel: '방법 보기' },
+      { text: '올바른 충전 순서 및 겨울철 장기 보관법', guideId: 'charging', actionLabel: '가이드 보기' },
     ],
     guides: [
       { id: 'error-power-1', fallbackTitle: '전원 안 켜짐 — 배터리 결합·버튼 점검' },
@@ -66,9 +66,9 @@ const PART_DETAILS = {
     category: '제동장치',
     summary: '제동 시 로터와 패드 마찰이 일어나는 부위입니다. 주행 중 쇳소리·서걱거림 등 소음 문의가 가장 많은 파트입니다.',
     symptoms: [
-      '브레이크 잡을 때 끼익/서걱거리는 쇳소리 발생',
-      '주행 중 로터가 패드에 닿아 스치는 소리',
-      '브레이크 길들이기 및 캘리퍼 자가 점검',
+      { text: '브레이크 잡을 때 끼익/서걱거리는 쇳소리 발생', guideId: 'noise-inspection', actionLabel: '해결 보기' },
+      { text: '주행 중 로터가 패드에 닿아 스치는 소리', guideId: 'error-brake', actionLabel: '해결 보기' },
+      { text: '브레이크 길들이기 및 캘리퍼 자가 점검', guideId: 'noise-inspection', actionLabel: '점검 보기' },
     ],
     guides: [
       { id: 'noise-inspection', fallbackTitle: '브레이크 소음 점검' },
@@ -83,8 +83,8 @@ const PART_DETAILS = {
     category: '구동부',
     summary: '뒷바퀴 중앙의 구동 모터와 주변 흙받이(펜더) 부위입니다. 진동음 발생 시 흙받이 접합부 간섭 여부를 확인합니다.',
     symptoms: [
-      '뒷바퀴 쪽에서 드르륵/달그락 진동 소음 발생',
-      '노면 충격 후 흙받이와 타이어 간섭음',
+      { text: '뒷바퀴 쪽에서 드르륵/달그락 진동 소음 발생', guideId: 'noise-fender', actionLabel: '해결 보기' },
+      { text: '노면 충격 후 흙받이와 타이어 간섭음', guideId: 'noise-fender', actionLabel: '해결 보기' },
     ],
     guides: [
       { id: 'noise-fender', fallbackTitle: '모터/흙받이 진동 소음' },
@@ -98,8 +98,8 @@ const PART_DETAILS = {
     category: '주행부',
     summary: '노면 접지력과 승차감을 좌우하는 광폭 타이어입니다. 적정 공기압(PSI) 유지가 주행거리와 펑크 예방의 핵심입니다.',
     symptoms: [
-      '주행감이 무겁거나 배터리가 빨리 닳는 느낌',
-      '적정 공기압(PSI) 기준 및 보충 방법',
+      { text: '주행감이 무겁거나 배터리가 빨리 닳는 느낌', guideId: 'error-tire', actionLabel: '해결 보기' },
+      { text: '적정 공기압(PSI) 기준 및 보충 방법', guideId: 'error-tire', actionLabel: '기준 보기' },
     ],
     guides: [
       { id: 'error-tire', fallbackTitle: '타이어 공기압 (주행감 저하)' },
@@ -113,8 +113,8 @@ const PART_DETAILS = {
     category: '조립/하단부',
     summary: '초기 조립 시 좌/우(L/R) 방향 확인이 필수인 페달과 차체 거치를 위한 킥스탠드 부위입니다.',
     symptoms: [
-      '좌/우 페달 나사산 방향이 헷갈려 조립이 안 됨',
-      '킥스탠드 타입별(나사선 유/무) 장착 방법',
+      { text: '좌/우 페달 나사산 방향이 헷갈려 조립이 안 됨', guideId: 'pedal', actionLabel: '장착 보기' },
+      { text: '킥스탠드 타입별(나사선 유/무) 장착 방법', guideId: 'kickstand-TypeA', actionLabel: '장착 보기' },
     ],
     guides: [
       { id: 'pedal', fallbackTitle: '페달 장착 방법' },
