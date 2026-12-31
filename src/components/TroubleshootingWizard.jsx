@@ -113,7 +113,7 @@ function TroubleshootingWizard({ setActivePage, onOpenFeedback }) {
     } else if (option.next) {
       const stepRecord = {
         nodeId: currentNode,
-        question: currentNode === 'start' ? '증상 분야 선택' : (currentData?.question || currentNode),
+        question: currentNode === 'start' ? '차량 유형 선택' : (currentData?.question || currentNode),
         selectedLabel: option.displayLabel || option.label,
         nextNodeId: option.next,
       };
@@ -146,7 +146,7 @@ function TroubleshootingWizard({ setActivePage, onOpenFeedback }) {
   const rollingOptions = useMemo(() => {
     if (!wizardFlow) return [];
     const midCategoryIds = Object.keys(wizardFlow).filter(
-      (id) => id.startsWith('cat_') && id !== 'cat_noise_check' && id !== 'cat_mechanical'
+      (id) => id.startsWith('cat_') && id !== 'cat_noise_check' && id !== 'cat_mechanical' && id !== 'cat_2w'
     );
     const buckets = midCategoryIds
       .map(id =>

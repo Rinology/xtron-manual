@@ -39,6 +39,7 @@ description: >-
    - 1번 행(컬럼 헤더)은 절대 덮어쓰거나 수정하지 않습니다.
    - 새 항목 추가 시 단순 `append` 대신 2행 이후(`--start 1` 이상)에 `insert-rows`로 행을 삽입한 뒤 값을 입력합니다.
    - 새 매뉴얼 문서 추가 시 `FAQ` 시트 중복 확인 및 `RelatedItemID` 연동을 함께 진행합니다.
+   - `AS-manual`에 고객용 문서를 추가·수정할 때는 반드시 `자가진단봇`에도 분기를 연결하고, `python scripts/validate_wizard_sheet.py <xlsx_path>`로 **고아 노드 0건·미연결 문서 0건(`PASS (0 issues)`)**을 확인합니다. 기존 미연결 문서가 발견된 경우에도 방치하지 않고 함께 연결합니다.
 
 ## 출력 형식
 

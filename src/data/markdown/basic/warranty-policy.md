@@ -7,7 +7,7 @@
 > **2026년 1월 1일 이후 구매 및 정품 등록 시** 확대된 무상 보증 기간이 적용됩니다.  
 > 반드시 영수증의 구입일을 확인해 주시기 바랍니다.
 >
-> <a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>
+> <a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="alert-action-btn alert-action-btn--important">정품등록 바로가기</a>
 
 ---
 

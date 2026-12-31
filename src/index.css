@@ -3975,3 +3975,91 @@ details[open] summary {
     min-width: 0;
   }
 }
+
+/* =========================================================
+ * Alert Inline / Right-aligned Action Button Rules
+ * ========================================================= */
+.alert-with-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.alert-with-action-body {
+  flex: 1;
+  min-width: 220px;
+}
+
+.alert-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--surface-border, #cbd5e1);
+  color: var(--ci-primary, #2f6286);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.alert-action-btn:hover {
+  background: #f8fafc;
+}
+
+.alert-action-btn--important {
+  border-color: #c4b5fd;
+  color: #5b21b6;
+}
+
+.alert-action-btn--important:hover {
+  background: #ede9fe;
+  border-color: #a78bfa;
+}
+
+.alert-action-btn--note {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.alert-action-btn--note:hover {
+  background: #eff6ff;
+}
+
+.alert-action-btn--tip {
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.alert-action-btn--tip:hover {
+  background: #f0fdf4;
+}
+
+.alert-action-btn--warning {
+  border-color: #fcd34d;
+  color: #9a6700;
+}
+
+.alert-action-btn--warning:hover {
+  background: #fffbeb;
+}
+
+.alert-action-btn--caution {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.alert-action-btn--caution:hover {
+  background: #fef2f2;
+}
+
+.markdown-alert .alert-action-btn {
+  margin-top: 0.45rem;
+}

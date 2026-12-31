@@ -20,6 +20,8 @@
 
 시트를 수정한 뒤에는 아래 5개 항목이 **모두 0건**이어야 합니다.
 
+> **고아 노드·미연결 문서 무관용 원칙**: 신규 작업분뿐 아니라 검증 시 발견된 기존 고아 노드·미연결 고객용 매뉴얼도 예외 없이 `자가진단봇`에 연결하거나 정리하여 `validate_wizard_sheet.py`가 **`RESULT: PASS (0 issues)`**(종료 코드 `0`)를 출력해야만 작업을 종료할 수 있습니다.
+
 | 번호 | 항목 | 통과 기준 | 위반 시 문제 |
 | :---: | :--- | :--- | :--- |
 | **1** | **고아 노드 (Orphan Node)** | `0건` | `start`에서 `NextNodeID`를 따라 도달할 수 없는 죽은 노드 발생 |
@@ -75,6 +77,6 @@
    ```bash
    python scripts/validate_wizard_sheet.py <exported_xlsx_path>
    ```
-   * 출력 결과에서 **`Orphan nodes: 0`**, **`Broken NextNodeID: 0`**, **`Missing ResultItemID: 0`**, **`Blank Status: 0`**, **`Unlinked customer manuals: 0`**을 모두 확인한 뒤 작업을 완료합니다.
+   * 출력 결과에서 **`Orphan nodes: 0`**, **`Broken NextNodeID: 0`**, **`Missing ResultItemID: 0`**, **`Blank Status: 0`**, **`Unlinked customer manuals: 0`** 및 **`RESULT: PASS (0 issues)`**(종료 코드 `0`)를 모두 확인한 뒤에만 작업을 완료합니다. 기존에 남아 있던 고아 노드·미연결 문서가 발견되더라도 방치하지 말고 함께 연결·정리합니다.
 3. **코드 동기화 확인**: `start` 하위 대분류(`cat_*`) 구조가 바뀌었을 때는 `src/components/TroubleshootingWizard.jsx`의 롤링 티커(`rollingOptions`)도 함께 반영되는지 확인합니다.
 4. **문서화**: 작업 완료 후 `.agents/AGENTS.md` 규칙에 따라 `PATCH_NOTES.md`에 변경 사항을 기록합니다.

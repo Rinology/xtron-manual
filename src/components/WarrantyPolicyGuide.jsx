@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
 const WARRANTY_PLANS = {
   after2026: {
@@ -143,6 +144,7 @@ export default function WarrantyPolicyGuide() {
       </ul>
 
       <div
+        className="alert-with-action"
         style={{
           margin: '1.25rem 0',
           padding: '0.9rem 1.1rem',
@@ -151,31 +153,32 @@ export default function WarrantyPolicyGuide() {
           borderRadius: '0 6px 6px 0',
         }}
       >
-        <div
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            color: '#6d28d9',
-            marginBottom: '0.35rem',
-          }}
-        >
-          중요
-        </div>
-        <div style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-primary)' }}>
-          <strong>2026년 1월 1일 이후 구매 및 정품 등록 시</strong> 확대된 무상 보증 기간이 적용됩니다.
-          <br />
-          반드시 영수증의 구입일을 확인해 주시기 바랍니다.
-          <div>
-            <a
-              href="https://xtroncare.kr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md-btn md-btn-primary md-btn-inline"
-            >
-              정품등록 바로가기
-            </a>
+        <div className="alert-with-action-body">
+          <div
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              color: '#6d28d9',
+              marginBottom: '0.35rem',
+            }}
+          >
+            중요
+          </div>
+          <div style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-primary)' }}>
+            <strong>2026년 1월 1일 이후 구매 및 정품 등록 시</strong> 확대된 무상 보증 기간이 적용됩니다.
+            <br />
+            반드시 영수증의 구입일을 확인해 주시기 바랍니다.
           </div>
         </div>
+        <a
+          href="https://xtroncare.kr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="alert-action-btn alert-action-btn--important"
+        >
+          정품등록 바로가기
+          <ArrowUpRight size={13} />
+        </a>
       </div>
 
       <hr style={{ border: 'none', borderTop: '1px solid var(--surface-border)', margin: '1.5rem 0' }} />

@@ -13,7 +13,7 @@ import { sanitizeUrl, sanitizeMediaSrc, escapeHtml, rehypeSafeHtml } from '../ut
 import VideoPlayer from './VideoPlayer';
 import ExpandableTable from './ExpandableTable';
 
-const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
+const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="alert-action-btn alert-action-btn--important">정품등록 바로가기</a>';
 
 const FAQ_TABLE_PICTOGRAMS = {
   '프레임': '/icons/pictograms/frame-xtron.svg',

@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-31] 이륜·삼륜·사륜 대분류 개편, 케어엑스 사륜 분리 및 신규 AS 매뉴얼·스무고개 반영
+
+- **로컬 MD 폴더 분리 (`src/data/markdown/four-wheel/`, `src/data/markdown/three-wheel/`)**: 케어엑스(CareX) 초안 3건을 `four-wheel/`(사륜 전동차)으로 이동하고 `three-wheel/three-wheel-guide.md`(삼륜 전동차 기본 점검) 초안을 추가했습니다.
+- **기존 MD 17개 보강 및 이륜 신규 4개 초안 추가**: 접수된 AS/FAQ 메모를 바탕으로 기존 17개 문서에 중간 확인 단계·소음 레퍼런스(`audio` 블록)·3요소 사진 자리·CS 접수 안내를 보강하고, 신규 초안 4개(`safety-r-brake-sensor.md`, `brake-r-mech-tension.md`, `drive-r-speed-erratic.md`, `battery-voltage-guide.md`)를 추가했습니다.
+- **Google Sheets `AS-manual` 신규 8건 등록 (`Status = BranchDeploy`)**: `three-wheel`(삼륜 전동차), `four-wheel`(사륜 전동차) 대분류를 신설하고 이륜 신규 4건·삼륜 1건·사륜(케어엑스) 3건을 등록했습니다.
+- **자가진단봇(`자가진단봇` 시트) 차량별 분기 개편 및 `TroubleshootingWizard.jsx` 동기화**: `start` 노드를 차량 유형 선택(`이륜` → `cat_2w`, `삼륜` → `cat_3w`, `사륜` → `cat_4w`)으로 분리하고 기존 `start` 5행을 `cat_2w`로 이관했으며, 신규 문서 8건의 분기·결과 노드를 `OPT-410`~`OPT-428`에 연결했습니다. `TroubleshootingWizard.jsx`의 경로 라벨(`차량 유형 선택`) 및 롤링 티커 필터(`cat_2w` 게이트 제외)도 동기화했습니다.
+- **기존 미연결 매뉴얼 2건(`gear-auto-mode`, `gear-auto-manual`) 분기 연결 (`OPT-429`~`OPT-433`)**: `cat_usage` 하위에 전자식 자동 변속 분기(`usage_gear_auto_q1`)를 추가해 `AS-manual` 고객용 매뉴얼 미연결 0건(`PASS (0 issues)`)을 달성했습니다.
+- **에이전트 무결성 규칙 강화 (`.agents/AGENTS.md`, `.agents/WIZARD_RULES.md`, `.agents/skills/manual-writer/SKILL.md`)**: 신규 작업분뿐 아니라 기존 시트의 고아 노드·미연결 문서도 방치하지 않고 함께 연결·정리하여 `validate_wizard_sheet.py`가 `RESULT: PASS (0 issues)`를 출력할 때까지 작업을 완료하지 않는 무관용(0건 필수 게이트) 규칙을 추가했습니다.
+
+---
+
 ## [2026-12-31] 부품별 점검·교체 주기 주행거리별 스텝 선택형 및 밑줄 인덱스 스타일 개편
 
 - **주행거리별 5단계 스텝 바 (`src/components/MaintenanceCycleGuide.jsx`, `src/index.css`)**: 기존 4카드 2×2 격자(줄글 목록·분홍 경고 배경)를 `1천 ~ 3만 km` 5단계 스텝 선택형으로 교체하고 `부품 그룹별` 탭과 기간 문구를 제거해 주행거리 기준으로 통일했습니다.
