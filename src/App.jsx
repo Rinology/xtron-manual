@@ -118,6 +118,48 @@ function App() {
     }
   }, [activePage]);
 
+  // 모바일 좌측 가장자리 스와이프 제스처로 사이드바 열기 / 닫기
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const handleTouchStart = (e) => {
+      if (window.innerWidth > 768) return;
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+      if (!isSidebarOpen && touch.clientX > 24) {
+        tracking = false;
+        return;
+      }
+      startX = touch.clientX;
+      startY = touch.clientY;
+      tracking = true;
+    };
+
+    const handleTouchEnd = (e) => {
+      if (!tracking || window.innerWidth > 768) return;
+      tracking = false;
+      const touch = e.changedTouches && e.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+      if (!isSidebarOpen && dx >= 50) {
+        setIsSidebarOpen(true);
+      } else if (isSidebarOpen && dx <= -50) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [isSidebarOpen]);
+
   // 브라우저 탭(파비콘 우측) 타이틀 동적 동기화
   useEffect(() => {
     if (!activePage) {
@@ -268,7 +310,7 @@ function App() {
               <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
             </div>
           ) : !activePage ? (
-            <Hero key="hero" setActivePage={setActivePage} onOpenSearch={handleOpenSearch} />
+            <Hero key="hero" setActivePage={setActivePage} onOpenSearch={handleOpenSearch} onOpenMenu={() => setIsSidebarOpen(true)} />
           ) : activePage === 'troubleshooting-wizard' ? (
             <TroubleshootingWizard key="wizard" setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           ) : activePage === 'parts-guide' ? (

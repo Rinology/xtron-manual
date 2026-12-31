@@ -1110,6 +1110,8 @@ function FaqBoard({ activePage, setActivePage, onOpenFeedback }) {
                 >
                   {/* 질문 헤더 (클릭 시 아코디언 토글) */}
                   <button
+                    type="button"
+                    className="faq-item-trigger"
                     onClick={() => toggleItem(item.id)}
                     style={{
                       width: '100%',
@@ -1142,12 +1144,15 @@ function FaqBoard({ activePage, setActivePage, onOpenFeedback }) {
                       )}
 
                       {/* 질문 텍스트 */}
-                      <span style={{
-                        fontSize: '1.05rem',
-                        fontWeight: isOpen ? 600 : 500,
-                        color: 'var(--text-primary)',
-                        lineHeight: 1.4
-                      }}>
+                      <span
+                        className="faq-question-text"
+                        style={{
+                          fontSize: '1.05rem',
+                          fontWeight: isOpen ? 600 : 500,
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.4
+                        }}
+                      >
                         {item.question}
                       </span>
                     </div>
@@ -1167,12 +1172,15 @@ function FaqBoard({ activePage, setActivePage, onOpenFeedback }) {
                         transition={{ duration: 0.22 }}
                         style={{ overflow: isRelatedPopupOpen ? 'visible' : 'hidden' }}
                       >
-                        <div style={{
-                          padding: '0 1.35rem 1.35rem 1.35rem',
-                          borderTop: '1px solid var(--surface-border)',
-                          paddingTop: '1.15rem'
-                        }}>
-                          <div className="markdown-body">
+                        <div
+                          className="faq-item-body"
+                          style={{
+                            padding: '0 1.35rem 1.35rem 1.35rem',
+                            borderTop: '1px solid var(--surface-border)',
+                            paddingTop: '1.15rem'
+                          }}
+                        >
+                          <div className="markdown-body faq-answer-md">
                             <ReactMarkdown
                               remarkPlugins={REMARK_PLUGINS}
                               rehypePlugins={REHYPE_PLUGINS}

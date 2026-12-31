@@ -21,7 +21,7 @@
 #### 3. 총 누적 주행시간 (TTM)
 자전거 출고 시점부터 지금까지 달린 **누적 주행 시간**을 의미합니다.
 
-![계기판 TTM 화면](https://placehold.co/600x360?text=계기판+TTM+화면)+Display)
+![계기판 TTM 화면](https://placehold.co/600x360?text=계기판+TTM+화면)
 
 ---
 
@@ -30,6 +30,6 @@
 - 36V 기준(완충 시 대략 42V 전후, 방전 임박 시 32V 근접)
 - 48V 기준(완충 시 대략 54.6V 전후, 방전 임박 시 41V 근접)
 
-![계기판 VOL 화면](https://placehold.co/600x360?text=계기판+VOL+화면)+Display)
+![계기판 VOL 화면](https://placehold.co/600x360?text=계기판+VOL+화면)
 
 

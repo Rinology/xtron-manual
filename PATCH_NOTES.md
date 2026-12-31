@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-31] 모바일 홈 사이드바 열기 UX 개편 (상단 미니 아이콘, 스와이프 제스처, 로고 닫기 통일)
+
+- **열린 사이드바 로고 동작 통일 (`src/components/Sidebar.jsx`)**: PC·모바일 모두 열린 사이드바의 `XTRON x qualisports` 로고 클릭 시 홈 이동과 함께 사이드바가 닫히도록 통일하고, 모바일 상단 메뉴 열기 버튼은 `X` 로고로 유지했습니다(`Header.jsx`).
+- **모바일 홈 검색창 상단 빠른 아이콘 행 (`src/components/Hero.jsx`, `src/index.css`)**: 모바일(`<= 768px`)에서만 검색창 바로 위에 순수 픽토그램 4개(`Xenie` · `부품별 가이드` · `빠른 답변 (FAQ)` · `매뉴얼 목차`)를 배치했습니다.
+- **아이콘 통일 (`src/components/Hero.jsx`, `src/components/Sidebar.jsx`)**: `부품별 가이드`는 자전거(`Bike`), `빠른 답변 (FAQ)`는 Q&A 말풍선(`MessagesSquare`) 아이콘으로 홈 화면 및 사이드바(열림·닫힘)에 일괄 통일했습니다.
+- **좌측 가장자리 스와이프 제스처 (`src/App.jsx`)**: 모바일에서 좌측 끝(`24px` 이내)을 우측으로 스와이프하면 사이드바가 열리고, 열린 상태에서 좌측으로 스와이프하면 닫힙니다.
+
+---
+
 ## [2026-12-31] 이륜·삼륜·사륜 대분류 개편, 케어엑스 사륜 분리 및 신규 AS 매뉴얼·스무고개 반영
 
 - **로컬 MD 폴더 분리 (`src/data/markdown/four-wheel/`, `src/data/markdown/three-wheel/`)**: 케어엑스(CareX) 초안 3건을 `four-wheel/`(사륜 전동차)으로 이동하고 `three-wheel/three-wheel-guide.md`(삼륜 전동차 기본 점검) 초안을 추가했습니다.
@@ -12,6 +21,8 @@
 - **자가진단봇(`자가진단봇` 시트) 차량별 분기 개편 및 `TroubleshootingWizard.jsx` 동기화**: `start` 노드를 차량 유형 선택(`이륜` → `cat_2w`, `삼륜` → `cat_3w`, `사륜` → `cat_4w`)으로 분리하고 기존 `start` 5행을 `cat_2w`로 이관했으며, 신규 문서 8건의 분기·결과 노드를 `OPT-410`~`OPT-428`에 연결했습니다. `TroubleshootingWizard.jsx`의 경로 라벨(`차량 유형 선택`) 및 롤링 티커 필터(`cat_2w` 게이트 제외)도 동기화했습니다.
 - **기존 미연결 매뉴얼 2건(`gear-auto-mode`, `gear-auto-manual`) 분기 연결 (`OPT-429`~`OPT-433`)**: `cat_usage` 하위에 전자식 자동 변속 분기(`usage_gear_auto_q1`)를 추가해 `AS-manual` 고객용 매뉴얼 미연결 0건(`PASS (0 issues)`)을 달성했습니다.
 - **에이전트 무결성 규칙 강화 (`.agents/AGENTS.md`, `.agents/WIZARD_RULES.md`, `.agents/skills/manual-writer/SKILL.md`)**: 신규 작업분뿐 아니라 기존 시트의 고아 노드·미연결 문서도 방치하지 않고 함께 연결·정리하여 `validate_wizard_sheet.py`가 `RESULT: PASS (0 issues)`를 출력할 때까지 작업을 완료하지 않는 무관용(0건 필수 게이트) 규칙을 추가했습니다.
+- **계기판 매뉴얼 깨진 이미지 문구 정리 (`lcd-display-mode.md`, `lcd-light.md`)**: 구버전 영문 URL 치환 과정에서 본문 밖으로 노출된 `+Display)`(2건), `+to+Turn+ON+Light)`(1건)를 제거했습니다.
+- **계기판 인터랙티브 화면 실물 계기판 체험 시뮬레이터 개편 (`src/components/LcdInteractiveGuide.jsx`)**: 3종 실물 계기판 외형(`컬러 계기판 기본`, `신형 와이드형 좌측 +/- · 하단 돌출 전원`, `컴팩트 세로형 하단 3버튼`)을 구현하고, 실제 물리 버튼을 짧게 클릭하거나 0.7초 길게 눌러(테두리 홀드 게이지) 전원·PAS/주행 모드(ECO~TURBO)·전조등 백라이트·DST/ODO/TTM/VOL·6km/h 도보 모드를 직접 체험하도록 개편했습니다. 보조 상태 토글(`브레이크 표시`, `크루즈 표시`), 방금 조작한 기능에 맞는 연관 매뉴얼 동적 연결, 원본 설명서 전체 표 접힘 보기 아코디언을 함께 제공합니다.
 
 ---
 

@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Sparkles, X, ChevronRight, Lightbulb, FileText, HelpCircle } from 'lucide-react';
+import { Search, Sparkles, X, ChevronRight, Lightbulb, FileText, MessagesSquare, Bike } from 'lucide-react';
 import { allGuideItems } from '../data/guides';
 import { useGuides } from '../context/GuideContext';
 
-function Hero({ setActivePage }) {
+function Hero({ setActivePage, onOpenMenu }) {
   const { wizardFlow, allGuideItems: dynamicGuideItems, faqItems } = useGuides();
   const guideItems = dynamicGuideItems && dynamicGuideItems.length > 0 ? dynamicGuideItems : allGuideItems;
   const hasWizard = Boolean(
@@ -158,10 +158,56 @@ function Hero({ setActivePage }) {
       <div className="hero-content-wrapper" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '620px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         
         {/* 헤드라인 타이틀 (단어 단위 줄바꿈 방지) */}
-        <h2 className="hero-title" style={{ marginBottom: '2.5rem', letterSpacing: '-0.02em', fontWeight: 500, wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
+        <h2 className="hero-title" style={{ letterSpacing: '-0.02em', fontWeight: 500, wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
           <span style={{ color: 'var(--ci-primary)', display: 'inline-block' }}>어떤 도움이</span>{' '}
           <span style={{ color: 'var(--ci-secondary)', display: 'inline-block' }}>필요하신가요?</span>
         </h2>
+
+        {/* 검색창 상단 순수 픽토그램 빠른 진입 행 (닫힌 사이드바와 동일 순서) */}
+        <div className="hero-quick-icons" role="navigation" aria-label="빠른 메뉴">
+          {hasWizard && (
+            <button
+              type="button"
+              className="hero-quick-icon-btn"
+              aria-label="Xenie (자가진단 마법사)"
+              onClick={() => setActivePage('troubleshooting-wizard')}
+            >
+              <Sparkles size={19} />
+              <span className="hero-icon-tooltip" role="tooltip">Xenie (자가진단)</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="hero-quick-icon-btn"
+            aria-label="부품별 가이드"
+            onClick={() => setActivePage('parts-guide')}
+          >
+            <Bike size={19} />
+            <span className="hero-icon-tooltip" role="tooltip">부품별 가이드</span>
+          </button>
+          {faqItems && faqItems.length > 0 && (
+            <button
+              type="button"
+              className="hero-quick-icon-btn"
+              aria-label="빠른 답변 (FAQ)"
+              onClick={() => setActivePage('faq')}
+            >
+              <MessagesSquare size={19} />
+              <span className="hero-icon-tooltip" role="tooltip">빠른 답변 (FAQ)</span>
+            </button>
+          )}
+          {onOpenMenu && (
+            <button
+              type="button"
+              className="hero-quick-icon-btn"
+              aria-label="전체 매뉴얼 목차"
+              onClick={onOpenMenu}
+            >
+              <FileText size={19} />
+              <span className="hero-icon-tooltip" role="tooltip">매뉴얼 목차</span>
+            </button>
+          )}
+        </div>
         
         {/* 메인 인라인 검색창 */}
         <form 
@@ -413,7 +459,7 @@ function Hero({ setActivePage }) {
                             background: 'var(--surface-border)', color: 'var(--ci-primary)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                           }}>
-                            {item.isFaq ? <HelpCircle size={15} /> : <FileText size={15} />}
+                            {item.isFaq ? <MessagesSquare size={15} /> : <FileText size={15} />}
                           </div>
                           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
                             <span style={{ fontWeight: 600, fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

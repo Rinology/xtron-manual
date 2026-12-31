@@ -55,21 +55,26 @@ function Header({ activePage, setActivePage, onGoBack, isOpen, setIsOpen, onOpen
           {!isOpen && (
             <div style={{ position: 'relative', display: isMobile ? 'inline-flex' : 'none', alignItems: 'center' }}>
               <button
+                type="button"
                 className="mobile-menu-btn"
                 onClick={() => setIsOpen(true)}
+                aria-label="메뉴 열기"
                 title="메뉴 열기"
-                style={{ 
+                style={{
                   marginRight: '0.25rem',
                   background: 'transparent',
                   border: 'none',
                   cursor: 'pointer',
                   padding: '0.4rem',
-                  borderRadius: '50%'
+                  borderRadius: '50%',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <img 
-                  src={`${import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr'}/Common-logo/X_logo_black_v2.webp`} 
-                  alt="Menu" 
+                <img
+                  src={`${import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr'}/Common-logo/X_logo_black_v2.webp`}
+                  alt="Menu"
                   style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                 />
               </button>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
 import FirstVisitHintPopup from './FirstVisitHintPopup';
-import { ChevronDown, ChevronRight, ChevronLeft, FileText, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, HelpCircle, Wrench } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronLeft, FileText, Search, MessageCircle, ShoppingBag, MapPin, Tag, Youtube, Sparkles, LayoutGrid, PanelLeftClose, MessagesSquare, Bike } from 'lucide-react';
 
 function SidebarTooltip({ text, visible }) {
   return (
@@ -248,7 +248,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch, o
                   setNavDirection(-1);
                   setNavStack([]);
                   setActivePage(null);
-                  if (isMobile) setIsOpen(false);
+                  setIsOpen(false);
                 }}
               />
               {/* Sidebar Collapse/Close Button */}
@@ -360,7 +360,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch, o
                   if (activePage !== 'parts-guide') e.currentTarget.style.background = 'transparent';
                 }}
               >
-                <Wrench size={18} color={activePage === 'parts-guide' ? 'var(--ci-primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0 }} />
+                <Bike size={18} color={activePage === 'parts-guide' ? 'var(--ci-primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0 }} />
                 <span>부품별 가이드</span>
               </button>
               {hasFaq && (
@@ -385,7 +385,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch, o
                     if (!isFaqActive) e.currentTarget.style.background = 'transparent';
                   }}
                 >
-                  <HelpCircle size={18} color={isFaqActive ? 'var(--ci-primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0 }} />
+                  <MessagesSquare size={18} color={isFaqActive ? 'var(--ci-primary)' : 'var(--text-secondary)'} style={{ flexShrink: 0 }} />
                   <span>빠른 답변 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.65, fontWeight: 400 }}>(FAQ)</span></span>
                 </button>
               )}
@@ -465,7 +465,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch, o
                     setHoveredButton(null);
                   }}
                 >
-                  <Wrench size={18} />
+                  <Bike size={18} />
                 </button>
                 <SidebarTooltip text="부품별 가이드" visible={!isOpen && hoveredButton === 'parts-guide'} />
               </div>
@@ -495,7 +495,7 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch, o
                       setHoveredButton(null);
                     }}
                   >
-                    <HelpCircle size={18} />
+                    <MessagesSquare size={18} />
                   </button>
                   <SidebarTooltip text="빠른 답변 (FAQ)" visible={!isOpen && hoveredButton === 'faq'} />
                 </div>
