@@ -39,6 +39,15 @@ const LCD_MODELS = [
     layout: 'left-vertical',
     manualImageUrl: `${CDN_BASE}/xtron-guide/lcd/lcd_display_position_2.webp`,
     manualLabel: '원본 설명서 전체 표 보기 (1~16번 아이콘)',
+    // 추후 실물 계기판 사진을 CDN에 올리면 photoUrl과 indicatorSpots(% 영역)를 채워 점등 오버레이를 활성화합니다.
+    photoUrl: null,
+    indicatorSpots: {
+      // light: { x: 64, y: 20, w: 7, h: 9, color: '#facc15', label: '전조등' },
+      // brake: { x: 46, y: 20, w: 7, h: 9, color: '#f87171', label: '브레이크' },
+      // cruise: { x: 55, y: 20, w: 7, h: 9, color: '#4ade80', label: '크루즈' },
+      // walk: { x: 38, y: 20, w: 7, h: 9, color: '#38bdf8', label: '도보 모드' },
+      // info: { x: 52, y: 74, w: 32, h: 12, color: '#38bdf8', label: '화면 정보' },
+    },
     quickTips: [
       { key: '▲ 짧게 / 길게', desc: 'PAS 단계 올림 / 전조등·후미등 ON·OFF' },
       { key: 'M 짧게 / 길게', desc: 'DST·ODO·TTM·VOL 전환 / 전원 ON·OFF' },
@@ -52,6 +61,8 @@ const LCD_MODELS = [
     layout: 'wide-chin',
     manualImageUrl: null,
     manualLabel: null,
+    photoUrl: null,
+    indicatorSpots: {},
     quickTips: [
       { key: '+ 짧게 / 길게', desc: '주행 모드(ECO~TURBO) 올림 / 전조등 ON·OFF' },
       { key: '- 짧게 / 길게', desc: '주행 모드 내림 / 6km/h 도보 모드(끌바)' },
@@ -65,6 +76,8 @@ const LCD_MODELS = [
     layout: 'bottom-vertical',
     manualImageUrl: null,
     manualLabel: null,
+    photoUrl: null,
+    indicatorSpots: {},
     quickTips: [
       { key: '- 짧게 / 길게', desc: 'PAS 단계 내림 / 6km/h 도보 모드(끌바)' },
       { key: 'M 짧게 / 길게', desc: 'DST·ODO·TTM·VOL 전환 / 전원 ON·OFF' },
@@ -664,7 +677,61 @@ function LcdInteractiveGuide({ setActivePage }) {
     overflow: 'hidden',
   };
 
+  const renderPhotoWithHighlights = () => {
+    const spots = activeModel.indicatorSpots || {};
+    const activeFlags = {
+      light: state.power && state.light,
+      brake: state.power && state.brake,
+      cruise: state.power && state.cruise,
+      walk: state.power && state.walk,
+      info: state.power && state.infoIdx > 0,
+    };
+
+    return (
+      <div style={{ position: 'relative', width: '100%', maxWidth: '540px', margin: '0 auto', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 10px 24px rgba(15, 23, 42, 0.16)' }}>
+        <img
+          src={activeModel.photoUrl}
+          alt={activeModel.label}
+          style={{
+            width: '100%',
+            height: 'auto',
+            display: 'block',
+            filter: state.power ? (state.light ? 'brightness(1.08)' : 'none') : 'brightness(0.45) grayscale(0.35)',
+            transition: 'filter 0.25s ease',
+          }}
+        />
+        {Object.entries(spots).map(([key, spot]) => {
+          if (!spot || !activeFlags[key]) return null;
+          const color = spot.color || '#38bdf8';
+          return (
+            <div
+              key={key}
+              aria-label={spot.label || key}
+              style={{
+                position: 'absolute',
+                left: `${spot.x}%`,
+                top: `${spot.y}%`,
+                width: `${spot.w}%`,
+                height: `${spot.h}%`,
+                borderRadius: '8px',
+                border: `2px solid ${color}`,
+                background: `${color}2b`,
+                boxShadow: `0 0 14px ${color}, inset 0 0 10px ${color}66`,
+                pointerEvents: 'none',
+                transition: 'opacity 0.2s ease',
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  };
+
   const renderHardware = () => {
+    if (activeModel.photoUrl) {
+      return renderPhotoWithHighlights();
+    }
+
     const beamGlow = (
       <div
         style={{
@@ -987,7 +1054,7 @@ function LcdInteractiveGuide({ setActivePage }) {
             style={{
               position: 'absolute',
               left: '0.65rem',
-              top: '50%',
+              top: '170px',
               transform: 'translateY(-50%)',
               width: '34px',
               height: '34px',
@@ -1013,7 +1080,7 @@ function LcdInteractiveGuide({ setActivePage }) {
             style={{
               position: 'absolute',
               right: '0.65rem',
-              top: '50%',
+              top: '170px',
               transform: 'translateY(-50%)',
               width: '34px',
               height: '34px',
@@ -1032,17 +1099,27 @@ function LcdInteractiveGuide({ setActivePage }) {
             <ChevronRight size={17} />
           </button>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeModel.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-            >
-              {renderHardware()}
-            </motion.div>
-          </AnimatePresence>
+          <div
+            style={{
+              minHeight: '300px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeModel.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                style={{ width: '100%' }}
+              >
+                {renderHardware()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           {/* 도트 인디케이터 */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '1rem' }}>
