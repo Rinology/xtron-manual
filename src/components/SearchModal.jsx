@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, ChevronRight, FileText, HelpCircle, Sparkles, Lightbulb } from 'lucide-react';
+import { Search, X, ChevronRight, FileText, HelpCircle, Sparkles, Lightbulb, MessageSquarePlus } from 'lucide-react';
 import { useGuides } from '../context/GuideContext';
 
-function SearchModal({ isOpen, onClose, onSelect }) {
+function SearchModal({ isOpen, onClose, onSelect, onOpenFeedback }) {
   const { allGuideItems, faqItems, wizardFlow } = useGuides();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -454,19 +454,50 @@ function SearchModal({ isOpen, onClose, onSelect }) {
         {/* Footer Guide */}
         <div style={{
           padding: '0.75rem 1.25rem', borderTop: '1px solid var(--surface-border)',
-          background: 'rgba(248, 250, 252, 0.5)', display: 'flex', gap: '1.5rem',
+          background: 'rgba(248, 250, 252, 0.5)', display: 'flex',
+          justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem',
           fontSize: '0.75rem', color: 'var(--text-secondary)'
         }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>↓</kbd>
-            <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>↑</kbd> 이동
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>Enter</kbd> 선택
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>Esc</kbd> 닫기
-          </span>
+          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>↓</kbd>
+              <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>↑</kbd> 이동
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>Enter</kbd> 선택
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <kbd style={{ background: 'var(--surface-border)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontFamily: 'inherit' }}>Esc</kbd> 닫기
+            </span>
+          </div>
+
+          {onOpenFeedback && (
+            <button
+              type="button"
+              onClick={() => {
+                const currentQuery = query.trim();
+                handleCloseModal();
+                onOpenFeedback(currentQuery ? `검색: "${currentQuery}"` : '검색 화면');
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                background: 'transparent',
+                border: '1px solid var(--surface-border)',
+                borderRadius: '6px',
+                padding: '0.28rem 0.6rem',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                color: 'var(--ci-primary)',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <MessageSquarePlus size={13} />
+              <span>찾는 내용이 없나요? 의견 보내기</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

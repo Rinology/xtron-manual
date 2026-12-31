@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useGuides } from '../context/GuideContext';
-import { ChevronLeft, ChevronRight, Link as LinkIcon, Check, Youtube, Camera } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Link as LinkIcon, Check, Youtube, Camera, MessageSquarePlus } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -13,6 +13,7 @@ import LcdInteractiveGuide from './LcdInteractiveGuide';
 import MaintenanceCycleGuide from './MaintenanceCycleGuide';
 import ManualDownloadsGuide from './ManualDownloadsGuide';
 import WarrantyPolicyGuide from './WarrantyPolicyGuide';
+import BatteryChargingVisual from './BatteryChargingVisual';
 import ResolutionFooter from './ResolutionFooter';
 import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
@@ -420,7 +421,7 @@ const MarkdownComponents = {
   }
 };
 
-function GuideContent({ activePage, setActivePage }) {
+function GuideContent({ activePage, setActivePage, onOpenFeedback }) {
   const { allGuideItems } = useGuides();
   const guideIndex = allGuideItems.findIndex(item => item.id === activePage);
   const guide = allGuideItems[guideIndex];
@@ -439,6 +440,7 @@ function GuideContent({ activePage, setActivePage }) {
   const isMaintenanceCycle = guide?.id === 'maintenance-cycle' || cleanFile.endsWith('maintenance-cycle.md');
   const isDownloadsGuide = guide?.id === 'downloads' || cleanFile.endsWith('downloads.md');
   const isWarrantyPolicy = guide?.id === 'warranty-policy' || cleanFile.endsWith('warranty-policy.md');
+  const isBatteryChargingGuide = guide?.id === 'charging' || cleanFile.endsWith('battery-guide.md');
   const isMarkdownMissing = cleanFile
     ? !matchedModuleKey
     : Boolean(guide && !guide.customComponent && !guide.jsonData && !isInteractiveLcd && !isMaintenanceCycle && !isDownloadsGuide && !isWarrantyPolicy);
@@ -531,6 +533,19 @@ function GuideContent({ activePage, setActivePage }) {
         {copied ? <Check size={14} color="var(--ci-secondary)" /> : <LinkIcon size={14} color="var(--ci-primary)" />}
         {copied ? '링크 복사됨' : '가이드 링크 복사'}
       </button>
+
+      {onOpenFeedback && (
+        <button
+          type="button"
+          onClick={() => onOpenFeedback(`${guide.id} (${guide.title.replace(/^ㄴ\s*/, '')})`)}
+          title="이 가이드에 의견 보내기"
+          style={actionBtnStyle}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'var(--ci-white)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
+        >
+          <MessageSquarePlus size={14} color="var(--ci-primary)" /> 의견 보내기
+        </button>
+      )}
     </div>
   );
 
@@ -609,6 +624,15 @@ function GuideContent({ activePage, setActivePage }) {
         ) : guide.markdownFile ? (
           <div className="markdown-body">
             {renderedMarkdown}
+            {isBatteryChargingGuide && (
+              <>
+                <hr style={{ border: 'none', borderTop: '1px solid var(--surface-border)', margin: '1.75rem 0 1.25rem' }} />
+                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, margin: '0 0 0.85rem' }}>
+                  용량 · 잔량별 예상 완충 시간
+                </h4>
+                <BatteryChargingVisual />
+              </>
+            )}
           </div>
         ) : guide.jsonData ? (
           <div className="json-data-body">
@@ -665,7 +689,13 @@ function GuideContent({ activePage, setActivePage }) {
           </div>
         ) : null}
 
-        {guide.id !== 'admin' && <ResolutionFooter activePage={activePage} />}
+        {guide.id !== 'admin' && (
+          <ResolutionFooter
+            activePage={activePage}
+            onOpenFeedback={onOpenFeedback}
+            guideContext={`${guide.id} (${guide.title.replace(/^ㄴ\s*/, '')})`}
+          />
+        )}
 
         {navigationButtonsElement}
       </div>

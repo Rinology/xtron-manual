@@ -45,6 +45,7 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackContext, setFeedbackContext] = useState('');
   const [isInitialRouteResolved, setIsInitialRouteResolved] = useState(false);
   const [historyDepth, setHistoryDepth] = useState(0);
   const isPopStateRef = React.useRef(false);
@@ -61,6 +62,16 @@ function App() {
   const handleSelectSearch = useCallback((id) => {
     setActivePage(id);
     setIsSidebarOpen(false);
+  }, []);
+
+  const handleOpenFeedback = useCallback((ctx = '') => {
+    setFeedbackContext(typeof ctx === 'string' ? ctx : '');
+    setIsFeedbackOpen(true);
+  }, []);
+
+  const handleCloseFeedback = useCallback(() => {
+    setIsFeedbackOpen(false);
+    setFeedbackContext('');
   }, []);
 
   const handleMainScroll = useCallback((e) => {
@@ -210,13 +221,15 @@ function App() {
       <SearchModal 
         isOpen={isSearchOpen} 
         onClose={handleCloseSearch} 
-        onSelect={handleSelectSearch} 
+        onSelect={handleSelectSearch}
+        onOpenFeedback={handleOpenFeedback}
       />
 
       <FeedbackModal
         isOpen={isFeedbackOpen}
-        onClose={() => setIsFeedbackOpen(false)}
+        onClose={handleCloseFeedback}
         activePage={activePage}
+        initialContext={feedbackContext}
         allGuideItems={allGuideItems}
         faqItems={faqItems}
       />
@@ -236,18 +249,18 @@ function App() {
           ) : !activePage ? (
             <Hero key="hero" setActivePage={setActivePage} onOpenSearch={handleOpenSearch} />
           ) : activePage === 'troubleshooting-wizard' ? (
-            <TroubleshootingWizard key="wizard" setActivePage={setActivePage} />
+            <TroubleshootingWizard key="wizard" setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           ) : activePage === 'parts-guide' ? (
             <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>부품별 가이드를 불러오는 중...</div>}>
               <BikePartsViewer key="parts-guide" setActivePage={setActivePage} />
             </Suspense>
           ) : isFaqRoute(activePage, faqItems) ? (
-            <FaqBoard key="faq" activePage={activePage} setActivePage={setActivePage} />
+            <FaqBoard key="faq" activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           ) : (
-            <GuideContent activePage={activePage} setActivePage={setActivePage} />
+            <GuideContent activePage={activePage} setActivePage={setActivePage} onOpenFeedback={handleOpenFeedback} />
           )}
         </main>
-        <Footer activePage={activePage} onOpenFeedback={() => setIsFeedbackOpen(true)} />
+        <Footer activePage={activePage} onOpenFeedback={() => handleOpenFeedback('')} />
         <BackToTop />
       </div>
     </div>

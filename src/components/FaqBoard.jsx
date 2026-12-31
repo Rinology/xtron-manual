@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HelpCircle, Search, ChevronDown, ChevronUp, ChevronRight, ChevronLeft, ExternalLink,
-  Link as LinkIcon, Check, BookOpen, X
+  Link as LinkIcon, Check, BookOpen, X, MessageSquarePlus
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -11,9 +11,25 @@ import mermaid from 'mermaid';
 import { useGuides } from '../context/GuideContext';
 import { sanitizeUrl, sanitizeMediaSrc, escapeHtml, rehypeSafeHtml } from '../utils/security';
 import VideoPlayer from './VideoPlayer';
-import { WarrantyCardsTabs } from './WarrantyPolicyGuide';
 
 const WARRANTY_REGISTER_BTN = '<a href="https://xtroncare.kr" target="_blank" rel="noopener noreferrer" class="md-btn md-btn-primary md-btn-inline">정품등록 바로가기</a>';
+
+const FAQ_TABLE_PICTOGRAMS = {
+  '프레임': '/icons/pictograms/frame-xtron.svg',
+  '배터리 · 모터': '/icons/pictograms/battery-motor-ktx.svg',
+  '배터리, 모터': '/icons/pictograms/battery-motor-ktx.svg',
+  '컨트롤러 · 전기 계통': '/icons/pictograms/controller-xtron.svg',
+  '컨트롤러 및 전기 계통': '/icons/pictograms/controller-xtron.svg',
+  '소모품 · 분실 부품': '/icons/pictograms/consumables-bolt.svg',
+  '소모품 및 분실된 부품': '/icons/pictograms/consumables-bolt.svg',
+};
+
+const extractPlainText = (node) => {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractPlainText).join('');
+  if (React.isValidElement(node) && node.props?.children) return extractPlainText(node.props.children);
+  return '';
+};
 
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeRaw, rehypeSafeHtml];
@@ -93,8 +109,7 @@ const preprocessFaqAnswer = (rawText, isMobile = false) => {
     (_, conclusion) => `\n\n<div class="faq-conclusion"><span class="faq-conclusion-badge">핵심</span><span class="faq-conclusion-text">${escapeHtml(conclusion.trim())}</span></div>\n\n`
   );
 
-  // 0-1. [보증카드] / [정품등록버튼] 단축 태그 (시트 내 HTML 없이 본문 탭·큰 픽토그램 보증카드 동일 렌더링)
-  processed = processed.replace(/^[ \t]*\[보증카드\][ \t]*$/gm, '\n\n<div class="faq-warranty-cards-slot"></div>\n\n');
+  // 0-1. [정품등록버튼] 단축 태그 (시트 내 HTML 없이 버튼 렌더링; 표·본문은 순수 마크다운 유지)
   processed = processed.replace(/\[정품등록버튼\]/g, WARRANTY_REGISTER_BTN);
 
   // 1. [표] ... [/표] 블록 변환 (대괄호 필수: 일반 텍스트 내 '표' 단어와의 오작동 방지)
@@ -409,17 +424,30 @@ const MarkdownComponents = {
       {...props}
     />
   ),
-  td: ({ node, ...props }) => (
-    <td
-      style={{
-        padding: '0.75rem 0.95rem',
-        borderBottom: '1px solid var(--surface-border)',
-        color: 'var(--text-primary)',
-        lineHeight: 1.5
-      }}
-      {...props}
-    />
-  ),
+  td: ({ node, children, ...props }) => {
+    const labelText = extractPlainText(children).replace(/\s+/g, ' ').trim();
+    const pictoSrc = FAQ_TABLE_PICTOGRAMS[labelText];
+    return (
+      <td
+        style={{
+          padding: '0.75rem 0.95rem',
+          borderBottom: '1px solid var(--surface-border)',
+          color: 'var(--text-primary)',
+          lineHeight: 1.5
+        }}
+        {...props}
+      >
+        {pictoSrc ? (
+          <span className="faq-td-picto-wrap">
+            <span className="faq-td-picto">
+              <img src={pictoSrc} alt="" />
+            </span>
+            <span>{children}</span>
+          </span>
+        ) : children}
+      </td>
+    );
+  },
   a: ({ node, href, children, ...props }) => {
     if (href && (href.endsWith('#faq-action-btn') || href.endsWith('&faq-action-btn'))) {
       const cleanHref = sanitizeUrl(href.replace(/[#&]faq-action-btn$/, ''));
@@ -538,16 +566,10 @@ const MarkdownComponents = {
       />
     );
   },
-  video: ({ node, src }) => <VideoPlayer src={resolveMediaUrl(src)} />,
-  div: ({ node, className, children, ...props }) => {
-    if (typeof className === 'string' && className.includes('faq-warranty-cards-slot')) {
-      return <WarrantyCardsTabs compact />;
-    }
-    return <div className={className} {...props}>{children}</div>;
-  }
+  video: ({ node, src }) => <VideoPlayer src={resolveMediaUrl(src)} />
 };
 
-function FaqBoard({ activePage, setActivePage }) {
+function FaqBoard({ activePage, setActivePage, onOpenFeedback }) {
   const { faqItems, isFaqLoading, allGuideItems } = useGuides();
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
 
@@ -1313,28 +1335,58 @@ function FaqBoard({ activePage, setActivePage }) {
                               )}
                             </div>
 
-                            <button
-                              onClick={(e) => handleCopyFaqLink(e, item.id)}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.35rem',
-                                background: copiedId === item.id ? 'var(--ci-secondary)' : 'var(--bg-color)',
-                                color: copiedId === item.id ? 'var(--ci-white)' : 'var(--text-secondary)',
-                                border: '1px solid var(--surface-border)',
-                                padding: '0.4rem 0.75rem',
-                                borderRadius: 'var(--radius-full)',
-                                fontSize: '0.8rem',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                transition: 'all 0.2s',
-                                flexShrink: 0
-                              }}
-                              title="이 질문의 직통 링크 복사"
-                            >
-                              {copiedId === item.id ? <Check size={13} /> : <LinkIcon size={13} />}
-                              {copiedId === item.id ? '링크 복사됨' : '질문 링크 복사'}
-                            </button>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', flexShrink: 0 }}>
+                              {onOpenFeedback && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenFeedback(`${item.id} (${item.question})`);
+                                  }}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.35rem',
+                                    background: 'var(--bg-color)',
+                                    color: 'var(--text-secondary)',
+                                    border: '1px solid var(--surface-border)',
+                                    padding: '0.4rem 0.75rem',
+                                    borderRadius: 'var(--radius-full)',
+                                    fontSize: '0.8rem',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s',
+                                    flexShrink: 0
+                                  }}
+                                  title="이 질문에 의견 보내기"
+                                >
+                                  <MessageSquarePlus size={13} />
+                                  의견 보내기
+                                </button>
+                              )}
+                              <button
+                                onClick={(e) => handleCopyFaqLink(e, item.id)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.35rem',
+                                  background: copiedId === item.id ? 'var(--ci-secondary)' : 'var(--bg-color)',
+                                  color: copiedId === item.id ? 'var(--ci-white)' : 'var(--text-secondary)',
+                                  border: '1px solid var(--surface-border)',
+                                  padding: '0.4rem 0.75rem',
+                                  borderRadius: 'var(--radius-full)',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                  transition: 'all 0.2s',
+                                  flexShrink: 0
+                                }}
+                                title="이 질문의 직통 링크 복사"
+                              >
+                                {copiedId === item.id ? <Check size={13} /> : <LinkIcon size={13} />}
+                                {copiedId === item.id ? '링크 복사됨' : '질문 링크 복사'}
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </motion.div>

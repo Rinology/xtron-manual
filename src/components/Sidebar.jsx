@@ -608,6 +608,17 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                     {activeCategory && !activeSubCategory && (
                       <>
                         <div className="sidebar-drill-header-wrap">
+                          <div className="sidebar-drill-breadcrumb" aria-label="메뉴 경로">
+                            <button
+                              type="button"
+                              className="sidebar-crumb-btn"
+                              onClick={() => { setNavDirection(-1); setNavStack([]); }}
+                            >
+                              전체 메뉴
+                            </button>
+                            <span className="sidebar-crumb-sep">&gt;</span>
+                            <span className="sidebar-crumb-current">{activeCategory.title}</span>
+                          </div>
                           <button
                             type="button"
                             className="sidebar-drill-header"
@@ -657,7 +668,25 @@ function Sidebar({ activePage, setActivePage, isOpen, setIsOpen, onOpenSearch })
                     {activeCategory && activeSubCategory && (
                       <>
                         <div className="sidebar-drill-header-wrap">
-                          <div className="sidebar-drill-breadcrumb">{activeCategory.title}</div>
+                          <div className="sidebar-drill-breadcrumb" aria-label="메뉴 경로">
+                            <button
+                              type="button"
+                              className="sidebar-crumb-btn"
+                              onClick={() => { setNavDirection(-1); setNavStack([]); }}
+                            >
+                              전체 메뉴
+                            </button>
+                            <span className="sidebar-crumb-sep">&gt;</span>
+                            <button
+                              type="button"
+                              className="sidebar-crumb-btn"
+                              onClick={() => { setNavDirection(-1); setNavStack([activeCategory.id]); }}
+                            >
+                              {activeCategory.title}
+                            </button>
+                            <span className="sidebar-crumb-sep">&gt;</span>
+                            <span className="sidebar-crumb-current">{activeSubCategory.title}</span>
+                          </div>
                           <button
                             type="button"
                             className="sidebar-drill-header"

@@ -1,15 +1,19 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, CheckCircle2, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { X, Send, CheckCircle2, AlertCircle, ImagePlus } from 'lucide-react';
+import { KAKAO_CHAT_URL } from '../utils/wizardSummary';
 
 const CATEGORIES = [
   '내용 추가 요청',
   '설명 이해 어려움',
   '오류·오타 제보',
-  '부품·호환 문의',
+  '부품·호환 정보 추가',
   '기타 의견',
 ];
 
+const MAX_IMAGES = 2;
+const MAX_ORIGINAL_BYTES = 3 * 1024 * 1024; // 3MB
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const WIZARD_SESSION_KEY = 'xtron_wizard_session_v1';
 
 function readWizardPathSummary() {
@@ -28,22 +32,65 @@ function readWizardPathSummary() {
   return '';
 }
 
-function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems }) {
+function compressFeedbackImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const MAX_WIDTH = 800;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > MAX_WIDTH) {
+        height = Math.floor(height * (MAX_WIDTH / width));
+        width = MAX_WIDTH;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // 투명 PNG 배경을 흰색으로 채움 (warranty 프로젝트 방식 동일)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+      const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      resolve({
+        previewUrl: dataUrl,
+        data: base64Data,
+        mimeType: 'image/jpeg',
+        name: file.name || 'photo.jpg',
+      });
+    };
+    img.onerror = () => reject(new Error('이미지 처리에 실패했습니다.'));
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function FeedbackModal({ isOpen, onClose, activePage, initialContext, allGuideItems, faqItems }) {
   const [category, setCategory] = useState(CATEGORIES[0]);
-  const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [modelName, setModelName] = useState('');
-  const [submitterName, setSubmitterName] = useState('');
-  const [submitterEmail, setSubmitterEmail] = useState('');
-  const [submitterPhone, setSubmitterPhone] = useState('');
-  const [privacyConsent, setPrivacyConsent] = useState(false);
-  const [isConsentOpen, setIsConsentOpen] = useState(false);
+  const [images, setImages] = useState([]);
   const [honeypot, setHoneypot] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isProcessingImages, setIsProcessingImages] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedResult, setSubmittedResult] = useState(null);
+  const fileInputRef = useRef(null);
 
   const pageContext = useMemo(() => {
+    if (initialContext && initialContext.trim()) {
+      return initialContext.trim();
+    }
     if (!activePage) return '홈 화면';
     if (activePage === 'troubleshooting-wizard') return 'Xenie 자가진단 마법사';
     if (activePage === 'parts-guide') return '부품별 가이드';
@@ -62,34 +109,26 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
     }
 
     return activePage;
-  }, [activePage, allGuideItems, faqItems]);
-
-  const hasContactInfo = Boolean(
-    submitterName.trim() || submitterEmail.trim() || submitterPhone.trim()
-  );
+  }, [initialContext, activePage, allGuideItems, faqItems]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleEsc = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+  });
 
   const resetForm = () => {
     setCategory(CATEGORIES[0]);
-    setTitle('');
     setContent('');
     setModelName('');
-    setSubmitterName('');
-    setSubmitterEmail('');
-    setSubmitterPhone('');
-    setPrivacyConsent(false);
-    setIsConsentOpen(false);
+    setImages([]);
     setHoneypot('');
     setErrorMsg('');
     setSubmittedResult(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleClose = () => {
@@ -101,18 +140,60 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
     onClose();
   };
 
+  const handleAddImages = async (e) => {
+    const selectedFiles = Array.from(e.target.files || []);
+    if (selectedFiles.length === 0) return;
+
+    setErrorMsg('');
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) {
+      setErrorMsg(`사진은 최대 ${MAX_IMAGES}장까지 첨부할 수 있습니다.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    const targetFiles = selectedFiles.slice(0, remaining);
+    setIsProcessingImages(true);
+
+    try {
+      const processed = [];
+      for (const file of targetFiles) {
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+          setErrorMsg('JPG, PNG, WEBP 이미지 파일만 첨부할 수 있습니다.');
+          continue;
+        }
+        if (file.size > MAX_ORIGINAL_BYTES) {
+          setErrorMsg('사진 용량은 장당 3MB 이하만 첨부할 수 있습니다.');
+          continue;
+        }
+        const compressed = await compressFeedbackImage(file);
+        processed.push(compressed);
+      }
+
+      if (processed.length > 0) {
+        setImages((prev) => [...prev, ...processed].slice(0, MAX_IMAGES));
+      }
+      if (selectedFiles.length > remaining) {
+        setErrorMsg(`사진은 최대 ${MAX_IMAGES}장까지만 첨부됩니다.`);
+      }
+    } catch {
+      setErrorMsg('사진을 처리하는 중 오류가 발생했습니다. 다시 시도해 주세요.');
+    } finally {
+      setIsProcessingImages(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveImage = (index) => {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
     if (!content.trim() || content.trim().length < 2) {
       setErrorMsg('의견 내용을 입력해 주세요.');
-      return;
-    }
-
-    if (hasContactInfo && !privacyConsent) {
-      setErrorMsg('이름·이메일·연락처를 입력하신 경우 개인정보 수집·이용 동의가 필요합니다.');
-      setIsConsentOpen(true);
       return;
     }
 
@@ -124,15 +205,14 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           category,
-          title: title.trim(),
           content: content.trim(),
           modelName: modelName.trim(),
           pageContext,
           wizardPath,
-          submitterName: submitterName.trim(),
-          submitterEmail: submitterEmail.trim(),
-          submitterPhone: submitterPhone.trim(),
-          privacyConsent,
+          images: images.map((img) => ({
+            mimeType: img.mimeType,
+            data: img.data,
+          })),
           _hp: honeypot,
         }),
       });
@@ -199,14 +279,14 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
-              maxWidth: '540px',
+              maxWidth: '500px',
               maxHeight: '90vh',
               overflowY: 'auto',
               background: '#ffffff',
               border: '1px solid var(--surface-border)',
               borderRadius: 'var(--radius-lg, 14px)',
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.2)',
-              padding: '1.5rem',
+              padding: '1.4rem',
             }}
           >
             {/* Header */}
@@ -216,13 +296,13 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
                 gap: '1rem',
-                paddingBottom: '1rem',
-                marginBottom: '1.1rem',
+                paddingBottom: '0.9rem',
+                marginBottom: '1rem',
                 borderBottom: '1px solid var(--surface-border)',
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.18rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   가이드 의견 보내기
                 </h3>
                 <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -238,7 +318,7 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                   background: 'transparent',
                   color: 'var(--text-secondary)',
                   cursor: 'pointer',
-                  padding: '0.25rem',
+                  padding: '0.2rem',
                   display: 'flex',
                 }}
               >
@@ -248,49 +328,52 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
 
             {submittedResult ? (
               <div style={{ textAlign: 'center', padding: '1.5rem 0.5rem' }}>
-                <div
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    margin: '0 auto 0.85rem',
-                    borderRadius: '50%',
-                    background: 'rgba(114, 191, 68, 0.14)',
-                    color: '#3f7d1a',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <CheckCircle2 size={26} />
-                </div>
-                <h4 style={{ margin: '0 0 0.45rem', fontSize: '1.08rem', color: 'var(--text-primary)' }}>
-                  의견이 정상적으로 접수되었습니다.
+                <CheckCircle2 size={40} color="var(--ci-secondary, #059669)" style={{ marginBottom: '0.75rem' }} />
+                <h4 style={{ margin: '0 0 0.4rem', fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  의견이 접수되었습니다
                 </h4>
-                <p style={{ margin: '0 0 1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  소중한 의견 감사합니다. 담당자가 확인 후 가이드 업데이트에 반영하겠습니다.
-                  <br />
-                  접수 번호: <strong style={{ color: 'var(--ci-primary)' }}>{submittedResult.feedbackId}</strong>
+                <p style={{ margin: '0 0 0.9rem', fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  소중한 의견 감사합니다. 매뉴얼 개선에 참고하겠습니다.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  style={{
-                    padding: '0.68rem 1.5rem',
-                    borderRadius: 'var(--radius-sm, 8px)',
-                    border: 'none',
-                    background: 'var(--ci-primary)',
-                    color: '#ffffff',
-                    fontSize: '0.9rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  닫기
-                </button>
+                {submittedResult.feedbackId && (
+                  <div
+                    style={{
+                      display: 'inline-block',
+                      padding: '0.35rem 0.8rem',
+                      borderRadius: '999px',
+                      background: 'var(--bg-color)',
+                      border: '1px solid var(--surface-border)',
+                      fontSize: '0.78rem',
+                      color: 'var(--text-secondary)',
+                      fontFamily: 'monospace',
+                      marginBottom: '1.25rem',
+                    }}
+                  >
+                    접수 번호: {submittedResult.feedbackId}
+                  </div>
+                )}
+                <div>
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    style={{
+                      padding: '0.62rem 1.4rem',
+                      borderRadius: 'var(--radius-sm, 8px)',
+                      border: 'none',
+                      background: 'var(--ci-primary)',
+                      color: '#ffffff',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    닫기
+                  </button>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
-                {/* Honeypot */}
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                {/* 스팸 방지 허니팟 */}
                 <input
                   type="text"
                   name="_hp"
@@ -301,199 +384,195 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                   style={{ display: 'none' }}
                 />
 
-                {/* Current page context */}
+                {/* 접수 위치 배지 */}
                 <div
                   style={{
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: 'var(--radius-sm, 8px)',
-                    background: '#f8fafc',
-                    border: '1px solid #e2e8f0',
                     fontSize: '0.78rem',
                     color: 'var(--text-secondary)',
+                    background: 'var(--bg-color)',
+                    border: '1px solid var(--surface-border)',
+                    borderRadius: '6px',
+                    padding: '0.42rem 0.7rem',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                   }}
                 >
-                  현재 페이지 자동 첨부: <strong style={{ color: 'var(--text-primary)' }}>{pageContext}</strong>
+                  <strong style={{ color: 'var(--text-primary)', marginRight: '0.35rem' }}>접수 위치</strong>
+                  {pageContext}
                 </div>
 
-                {/* Category */}
+                {/* 의견 유형 */}
                 <div>
-                  <label style={labelStyle} htmlFor="fb-category">
-                    의견 유형 <span style={{ color: '#dc2626' }}>*</span>
-                  </label>
-                  <select
-                    id="fb-category"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    style={inputStyle}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  <label style={labelStyle}>의견 유형 *</label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    {CATEGORIES.map((item) => {
+                      const active = category === item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setCategory(item)}
+                          style={{
+                            padding: '0.4rem 0.72rem',
+                            borderRadius: '999px',
+                            border: active ? '1px solid var(--ci-primary)' : '1px solid var(--surface-border)',
+                            background: active ? 'var(--ci-primary)' : '#ffffff',
+                            color: active ? '#ffffff' : 'var(--text-secondary)',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {/* Title */}
+                {/* 모델명 */}
                 <div>
-                  <label style={labelStyle} htmlFor="fb-title">
-                    제목 (선택)
-                  </label>
-                  <input
-                    id="fb-title"
-                    type="text"
-                    placeholder="예: 브레이크 패드 교체 사진이 더 필요해요"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    maxLength={150}
-                    style={inputStyle}
-                  />
-                </div>
-
-                {/* Content */}
-                <div>
-                  <label style={labelStyle} htmlFor="fb-content">
-                    의견 내용 <span style={{ color: '#dc2626' }}>*</span>
-                  </label>
-                  <textarea
-                    id="fb-content"
-                    required
-                    rows={4}
-                    placeholder="어떤 부분이 헷갈리거나 추가되었으면 하는지 편하게 적어주세요."
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    maxLength={3000}
-                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
-                  />
-                </div>
-
-                {/* Model name */}
-                <div>
-                  <label style={labelStyle} htmlFor="fb-model">
-                    보유 모델명 (선택)
-                  </label>
+                  <label htmlFor="fb-model" style={labelStyle}>모델명 (선택)</label>
                   <input
                     id="fb-model"
                     type="text"
-                    placeholder="예: 엑스트론 프로 25년식"
                     value={modelName}
                     onChange={(e) => setModelName(e.target.value)}
+                    placeholder="예: XTRON PRO"
                     maxLength={100}
                     style={inputStyle}
                   />
                 </div>
 
-                {/* Contact section */}
+                {/* 의견 내용 */}
+                <div>
+                  <label htmlFor="fb-content" style={labelStyle}>의견 내용 *</label>
+                  <textarea
+                    id="fb-content"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    placeholder="불편했거나 보완이 필요한 내용을 간단히 적어주세요."
+                    rows={4}
+                    maxLength={3000}
+                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.55 }}
+                    required
+                  />
+                </div>
+
+                {/* 참고 사진 (선택, 최대 2장) */}
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                    <label style={{ ...labelStyle, marginBottom: 0 }}>
+                      참고 사진 (선택, 최대 {MAX_IMAGES}장)
+                    </label>
+                    <button
+                      type="button"
+                      disabled={images.length >= MAX_IMAGES || isProcessingImages}
+                      onClick={() => fileInputRef.current?.click()}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        padding: '0.32rem 0.65rem',
+                        borderRadius: '6px',
+                        border: '1px solid var(--surface-border)',
+                        background: '#ffffff',
+                        color: images.length >= MAX_IMAGES ? 'var(--text-secondary)' : 'var(--ci-primary)',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        cursor: images.length >= MAX_IMAGES || isProcessingImages ? 'not-allowed' : 'pointer',
+                        opacity: images.length >= MAX_IMAGES ? 0.55 : 1,
+                      }}
+                    >
+                      <ImagePlus size={14} />
+                      <span>{isProcessingImages ? '압축 중...' : `사진 추가 (${images.length}/${MAX_IMAGES})`}</span>
+                    </button>
+                  </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    onChange={handleAddImages}
+                    style={{ display: 'none' }}
+                  />
+
+                  {images.length > 0 && (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                      {images.map((img, idx) => (
+                        <div
+                          key={`${img.name}-${idx}`}
+                          style={{
+                            position: 'relative',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            border: '1px solid var(--surface-border)',
+                            background: 'var(--bg-color)',
+                            aspectRatio: '4 / 3',
+                          }}
+                        >
+                          <img
+                            src={img.previewUrl}
+                            alt={`첨부 사진 ${idx + 1}`}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(idx)}
+                            aria-label={`첨부 사진 ${idx + 1} 삭제`}
+                            style={{
+                              position: 'absolute',
+                              top: '0.35rem',
+                              right: '0.35rem',
+                              width: '24px',
+                              height: '24px',
+                              borderRadius: '999px',
+                              border: 'none',
+                              background: 'rgba(15, 23, 42, 0.72)',
+                              color: '#ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    JPG, PNG, WEBP (장당 3MB 이하, 자동 압축) · 개인정보가 노출되지 않게 촬영해 주세요.
+                  </p>
+                </div>
+
+                {/* 하단 1줄 안내 */}
                 <div
                   style={{
-                    padding: '0.85rem',
-                    borderRadius: 'var(--radius-sm, 8px)',
-                    border: '1px solid #e2e8f0',
-                    background: '#f8fafc',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.65rem',
+                    fontSize: '0.76rem',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--bg-color)',
+                    borderLeft: '2px solid var(--ci-primary)',
+                    padding: '0.48rem 0.75rem',
+                    borderRadius: '0 4px 4px 0',
+                    lineHeight: 1.45,
                   }}
                 >
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    회신 받을 연락처 (모두 선택 · 미입력 시 익명 접수)
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.6rem' }}>
-                    <input
-                      type="text"
-                      placeholder="이름"
-                      value={submitterName}
-                      onChange={(e) => setSubmitterName(e.target.value)}
-                      maxLength={80}
-                      style={{ ...inputStyle, background: '#ffffff' }}
-                    />
-                    <input
-                      type="email"
-                      placeholder="이메일"
-                      value={submitterEmail}
-                      onChange={(e) => setSubmitterEmail(e.target.value)}
-                      maxLength={120}
-                      style={{ ...inputStyle, background: '#ffffff' }}
-                    />
-                    <input
-                      type="tel"
-                      placeholder="연락처"
-                      value={submitterPhone}
-                      onChange={(e) => setSubmitterPhone(e.target.value)}
-                      maxLength={40}
-                      style={{ ...inputStyle, background: '#ffffff' }}
-                    />
-                  </div>
-
-                  {/* Privacy Consent */}
-                  <div style={{ marginTop: '0.25rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                      <label
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.45rem',
-                          fontSize: '0.8rem',
-                          color: 'var(--text-primary)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={privacyConsent}
-                          onChange={(e) => setPrivacyConsent(e.target.checked)}
-                        />
-                        <span>
-                          개인정보 수집·이용 동의 (v1.0)
-                          {hasContactInfo ? (
-                            <strong style={{ color: '#dc2626', marginLeft: '0.25rem' }}>[필수]</strong>
-                          ) : (
-                            <span style={{ color: 'var(--text-secondary)', marginLeft: '0.25rem' }}>[선택]</span>
-                          )}
-                        </span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setIsConsentOpen((v) => !v)}
-                        style={{
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--ci-primary)',
-                          fontSize: '0.76rem',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.15rem',
-                        }}
-                      >
-                        내용 보기
-                        {isConsentOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                      </button>
-                    </div>
-
-                    {isConsentOpen && (
-                      <div
-                        style={{
-                          marginTop: '0.5rem',
-                          padding: '0.65rem 0.75rem',
-                          borderRadius: '6px',
-                          background: '#ffffff',
-                          border: '1px solid #e2e8f0',
-                          fontSize: '0.76rem',
-                          color: 'var(--text-secondary)',
-                          lineHeight: 1.55,
-                        }}
-                      >
-                        <div><strong>수집 목적:</strong> 가이드 개선 의견 접수, 내용 확인 및 반영 결과 회신</div>
-                        <div><strong>수집 항목:</strong> 이름, 이메일, 연락처(선택 입력 시)</div>
-                        <div><strong>보유 기간:</strong> 의견 처리 완료 후 1년 또는 동의 철회 요청 시 즉시 파기</div>
-                        <div style={{ marginTop: '0.25rem' }}>
-                          동의를 거부할 수 있으며, 미동의 시에도 연락처 없이 익명으로 의견을 제출할 수 있습니다.
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  개별 회신은 제공되지 않습니다. 1:1 답변·A/S 상담은{' '}
+                  <a
+                    href={KAKAO_CHAT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'var(--ci-primary)', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    카카오톡 상담
+                  </a>
+                  을 이용해 주세요.
                 </div>
 
                 {errorMsg && (
@@ -502,7 +581,7 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.45rem',
-                      padding: '0.65rem 0.8rem',
+                      padding: '0.6rem 0.78rem',
                       borderRadius: '8px',
                       background: '#fef2f2',
                       border: '1px solid #fecaca',
@@ -510,22 +589,22 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                       fontSize: '0.82rem',
                     }}
                   >
-                    <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                    <AlertCircle size={15} style={{ flexShrink: 0 }} />
                     <span>{errorMsg}</span>
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.55rem', marginTop: '0.15rem' }}>
                   <button
                     type="button"
                     onClick={handleClose}
                     style={{
-                      padding: '0.65rem 1.1rem',
+                      padding: '0.62rem 1.05rem',
                       borderRadius: 'var(--radius-sm, 8px)',
                       border: '1px solid var(--surface-border)',
                       background: '#ffffff',
                       color: 'var(--text-secondary)',
-                      fontSize: '0.88rem',
+                      fontSize: '0.86rem',
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -534,23 +613,23 @@ function FeedbackModal({ isOpen, onClose, activePage, allGuideItems, faqItems })
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isProcessingImages}
                     style={{
-                      padding: '0.65rem 1.25rem',
+                      padding: '0.62rem 1.2rem',
                       borderRadius: 'var(--radius-sm, 8px)',
                       border: 'none',
                       background: 'var(--ci-primary)',
                       color: '#ffffff',
-                      fontSize: '0.88rem',
+                      fontSize: '0.86rem',
                       fontWeight: 600,
-                      cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                      opacity: isSubmitting ? 0.7 : 1,
+                      cursor: isSubmitting || isProcessingImages ? 'not-allowed' : 'pointer',
+                      opacity: isSubmitting || isProcessingImages ? 0.7 : 1,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.4rem',
+                      gap: '0.38rem',
                     }}
                   >
-                    <Send size={15} />
+                    <Send size={14} />
                     <span>{isSubmitting ? '전송 중...' : '의견 보내기'}</span>
                   </button>
                 </div>

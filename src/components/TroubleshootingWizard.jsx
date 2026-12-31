@@ -15,6 +15,7 @@ import {
   ListChecks,
   Copy,
   Check,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { useGuides } from '../context/GuideContext';
 import {
@@ -40,7 +41,7 @@ function readWizardSession() {
   return null;
 }
 
-function TroubleshootingWizard({ setActivePage }) {
+function TroubleshootingWizard({ setActivePage, onOpenFeedback }) {
   const { wizardFlow, isWizardLoading, allGuideItems, faqItems } = useGuides();
   const initialSession = useMemo(() => readWizardSession(), []);
 
@@ -958,23 +959,57 @@ function TroubleshootingWizard({ setActivePage }) {
             </div>
 
             {/* Footer Navigation */}
-            {decisionPath.length > 0 && (
-              <div className="nav-buttons-container" style={{ display: 'flex', gap: '1rem', alignItems: 'stretch', justifyContent: 'flex-start' }}>
+            {decisionPath.length > 0 ? (
+              <div className="nav-buttons-container" style={{ display: 'flex', gap: '0.75rem', alignItems: 'stretch', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
                 <button 
                   onClick={handleBack}
                   className="nav-btn nav-btn-left"
-                  style={{ flex: 1, maxWidth: '200px', background: 'var(--bg-color)', border: '1px solid var(--surface-border)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center' }}
+                  style={{ flex: 1, maxWidth: '180px', background: 'var(--bg-color)', border: '1px solid var(--surface-border)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center' }}
                 >
                   <RotateCcw size={18} /> 이전
                 </button>
                 <button 
                   onClick={resetWizard}
                   className="nav-btn nav-btn-left"
-                  style={{ flex: 1, maxWidth: '200px', background: 'var(--ci-primary-light)', border: '1px solid var(--ci-primary-light)', color: 'var(--ci-primary)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center' }}
+                  style={{ flex: 1, maxWidth: '180px', background: 'var(--ci-primary-light)', border: '1px solid var(--ci-primary-light)', color: 'var(--ci-primary)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center' }}
                 >
                   다시 시작
                 </button>
+                {onOpenFeedback && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeedback('Xenie 자가진단 마법사')}
+                    className="nav-btn nav-btn-left"
+                    style={{ flex: 1, maxWidth: '180px', background: '#ffffff', border: '1px solid var(--surface-border)', color: 'var(--text-secondary)', padding: '0.8rem', borderRadius: 'var(--radius-md)', justifyContent: 'center', gap: '0.4rem' }}
+                  >
+                    <MessageSquarePlus size={16} /> 의견 보내기
+                  </button>
+                )}
               </div>
+            ) : (
+              onOpenFeedback && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenFeedback('Xenie 자가진단 마법사')}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      background: '#ffffff',
+                      border: '1px solid var(--surface-border)',
+                      color: 'var(--text-secondary)',
+                      padding: '0.42rem 0.85rem',
+                      borderRadius: '999px',
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <MessageSquarePlus size={14} /> 의견 보내기
+                  </button>
+                </div>
+              )
             )}
           </div>
 

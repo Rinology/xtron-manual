@@ -1,7 +1,19 @@
-const CONSENT_VERSION = 'v1.0';
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const rateLimitStore = new Map();
+
+const MAX_IMAGES = 2;
+const MAX_IMAGE_BASE64_LENGTH = 1_600_000; // 약 1.2MB 바이너리 한도 (압축 후 보통 100~300KB)
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+const ALLOWED_CATEGORIES = [
+  '내용 추가 요청',
+  '설명 이해 어려움',
+  '오류·오타 제보',
+  '부품·호환 정보 추가',
+  '부품·호환 문의', // 구버전 클라이언트 호환
+  '기타 의견',
+];
 
 function getClientIp(req) {
   const forwarded = req.headers?.['x-forwarded-for'];
@@ -44,14 +56,6 @@ function checkRateLimit(ip, nowMs = Date.now()) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
-const ALLOWED_CATEGORIES = [
-  '내용 추가 요청',
-  '설명 이해 어려움',
-  '오류·오타 제보',
-  '부품·호환 문의',
-  '기타 의견',
-];
-
 function formatKstTimestamp(date = new Date()) {
   const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
   const pad = (n) => String(n).padStart(2, '0');
@@ -71,36 +75,63 @@ function safeStr(val, maxLen = 2000) {
   return String(val).trim().slice(0, maxLen);
 }
 
-function buildGoogleChatCardV2(feedbackRow, sheetUrl) {
-  const hasContact = Boolean(
-    feedbackRow.SubmitterName || feedbackRow.SubmitterEmail || feedbackRow.SubmitterPhone
-  );
+function sanitizeImages(rawImages) {
+  if (!Array.isArray(rawImages)) return [];
+  const result = [];
 
-  const section1Widgets = [];
-  if (feedbackRow.Title) {
-    section1Widgets.push({
-      decoratedText: {
-        topLabel: '제목',
-        text: feedbackRow.Title,
-      },
-    });
+  for (const item of rawImages.slice(0, MAX_IMAGES)) {
+    let mimeType = 'image/jpeg';
+    let base64 = '';
+
+    if (typeof item === 'string') {
+      const match = item.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+      if (!match) continue;
+      mimeType = match[1].toLowerCase();
+      base64 = match[2].replace(/\s+/g, '');
+    } else if (item && typeof item === 'object') {
+      const candidateMime = String(item.mimeType || 'image/jpeg').toLowerCase();
+      const rawData = String(item.data || '').trim();
+      const dataUrlMatch = rawData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+      if (dataUrlMatch) {
+        mimeType = dataUrlMatch[1].toLowerCase();
+        base64 = dataUrlMatch[2].replace(/\s+/g, '');
+      } else {
+        mimeType = candidateMime;
+        base64 = rawData.replace(/\s+/g, '');
+      }
+    }
+
+    if (!ALLOWED_IMAGE_MIMES.has(mimeType)) continue;
+    if (!base64 || base64.length > MAX_IMAGE_BASE64_LENGTH) continue;
+    if (!/^[A-Za-z0-9+/=]+$/.test(base64)) continue;
+
+    result.push({ mimeType, data: base64 });
   }
-  section1Widgets.push({
-    decoratedText: {
-      topLabel: '현재 페이지',
-      text: feedbackRow.PageContext || '알 수 없음',
+
+  return result;
+}
+
+function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
+  const widgets = [
+    {
+      decoratedText: {
+        topLabel: '접수 위치',
+        text: feedbackRow.PageContext || '알 수 없음',
+      },
     },
-  });
+  ];
+
   if (feedbackRow.ModelName) {
-    section1Widgets.push({
+    widgets.push({
       decoratedText: {
         topLabel: '모델명',
         text: feedbackRow.ModelName,
       },
     });
   }
+
   if (feedbackRow.WizardPath) {
-    section1Widgets.push({
+    widgets.push({
       decoratedText: {
         topLabel: '자가진단 경로',
         text: feedbackRow.WizardPath,
@@ -108,59 +139,26 @@ function buildGoogleChatCardV2(feedbackRow, sheetUrl) {
       },
     });
   }
-  section1Widgets.push({
+
+  widgets.push({
     textParagraph: {
       text: `<b>의견 내용</b><br>${feedbackRow.Content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')}`,
     },
   });
 
-  const section2Widgets = hasContact
-    ? [
-        {
-          decoratedText: {
-            topLabel: '작성자 정보',
-            text: [
-              feedbackRow.SubmitterName && `이름: ${feedbackRow.SubmitterName}`,
-              feedbackRow.SubmitterEmail && `이메일: ${feedbackRow.SubmitterEmail}`,
-              feedbackRow.SubmitterPhone && `연락처: ${feedbackRow.SubmitterPhone}`,
-            ]
-              .filter(Boolean)
-              .join(' / '),
-            wrapText: true,
-          },
-        },
-        {
-          decoratedText: {
-            topLabel: '개인정보 수집 동의',
-            text: feedbackRow.PrivacyConsent
-              ? `동의함 (${feedbackRow.ConsentVersion})`
-              : '미동의',
-          },
-        },
-      ]
-    : [
-        {
-          decoratedText: {
-            topLabel: '작성자 정보',
-            text: '익명 접수',
-          },
-        },
-        {
-          decoratedText: {
-            topLabel: '개인정보 수집 동의',
-            text: '미수집 (익명)',
-          },
-        },
-      ];
+  if (imageCount > 0) {
+    widgets.push({
+      decoratedText: {
+        topLabel: '첨부 사진',
+        text: `${imageCount}장 (시트/AppSheet에서 확인)`,
+      },
+    });
+  }
 
   const sections = [
     {
       header: '접수 내용',
-      widgets: section1Widgets,
-    },
-    {
-      header: '작성자 및 동의 정보',
-      widgets: section2Widgets,
+      widgets,
     },
   ];
 
@@ -235,30 +233,21 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, ignored: true });
   }
 
-  const category = safeStr(body.category, 50);
-  const title = safeStr(body.title, 150);
+  let category = safeStr(body.category, 50);
   const content = safeStr(body.content, 3000);
   const modelName = safeStr(body.modelName, 100);
   const pageContext = safeStr(body.pageContext, 200);
   const wizardPath = safeStr(body.wizardPath, 500);
-  const submitterName = safeStr(body.submitterName, 80);
-  const submitterEmail = safeStr(body.submitterEmail, 120);
-  const submitterPhone = safeStr(body.submitterPhone, 40);
-  const privacyConsent = Boolean(body.privacyConsent);
+  const images = sanitizeImages(body.images);
 
   if (!ALLOWED_CATEGORIES.includes(category)) {
     return res.status(400).json({ ok: false, error: '올바른 의견 유형을 선택해 주세요.' });
   }
+  if (category === '부품·호환 문의') {
+    category = '부품·호환 정보 추가';
+  }
   if (!content || content.length < 2) {
     return res.status(400).json({ ok: false, error: '의견 내용을 입력해 주세요.' });
-  }
-
-  const hasContactInfo = Boolean(submitterName || submitterEmail || submitterPhone);
-  if (hasContactInfo && !privacyConsent) {
-    return res.status(400).json({
-      ok: false,
-      error: '이름·이메일·연락처를 입력한 경우 개인정보 수집·이용 동의가 필요합니다.',
-    });
   }
 
   const now = new Date();
@@ -266,21 +255,17 @@ export default async function handler(req, res) {
   const feedbackId = makeId('FB', now);
   const logId = makeId('LOG', now);
 
+  // 의견목록 14열 관계형 스키마
   const feedbackRow = {
     FeedbackID: feedbackId,
     CreatedAt: createdAt,
     Category: category,
     PageContext: pageContext,
     WizardPath: wizardPath,
-    Title: title,
     Content: content,
     ModelName: modelName,
-    SubmitterName: hasContactInfo ? submitterName : '',
-    SubmitterEmail: hasContactInfo ? submitterEmail : '',
-    SubmitterPhone: hasContactInfo ? submitterPhone : '',
-    PrivacyConsent: hasContactInfo ? privacyConsent : false,
-    ConsentVersion: hasContactInfo && privacyConsent ? CONSENT_VERSION : '',
-    ConsentAt: hasContactInfo && privacyConsent ? createdAt : '',
+    Image1: '',
+    Image2: '',
     Status: '접수됨',
     TargetSheet: '해당없음',
     TargetID: '',
@@ -288,6 +273,7 @@ export default async function handler(req, res) {
     UpdatedAt: createdAt,
   };
 
+  // 처리이력 12열 관계형 스키마
   const changeLogRow = {
     LogID: logId,
     FeedbackID: feedbackId,
@@ -299,7 +285,7 @@ export default async function handler(req, res) {
     NewStatus: '접수됨',
     TargetSheet: '해당없음',
     TargetID: '',
-    ChangeSummary: '고객 웹 의견함 접수 등록',
+    ChangeSummary: images.length > 0 ? `고객 웹 의견 접수 (사진 ${images.length}장)` : '고객 웹 의견 접수',
     DiffOrReference: pageContext,
   };
 
@@ -322,7 +308,7 @@ export default async function handler(req, res) {
       fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        body: JSON.stringify(buildGoogleChatCardV2(feedbackRow, sheetUrl)),
+        body: JSON.stringify(buildGoogleChatCardV2(feedbackRow, images.length, sheetUrl)),
       })
         .then((r) => {
           delivered.googleChat = r.ok;
@@ -342,6 +328,7 @@ export default async function handler(req, res) {
           secret: process.env.FEEDBACK_WEBHOOK_SECRET || '',
           feedback: feedbackRow,
           changeLog: changeLogRow,
+          images,
         }),
       })
         .then((r) => {
@@ -367,6 +354,7 @@ export default async function handler(req, res) {
     ok: true,
     feedbackId,
     createdAt,
+    imageCount: images.length,
     delivered,
   });
 }

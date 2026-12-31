@@ -13,6 +13,22 @@
 
 ---
 
+## [2026-12-31] FAQ 순수 마크다운 복원(표 자동 픽토그램 유지) & 본문 충전 계산기 이동
+
+- **본문 매뉴얼로 충전 계산기 이동 (`src/components/GuideContent.jsx`)**: `BatteryChargingVisual`을 `배터리 충전 방법 (공통)`(`charging` / `battery-guide.md`) 본문 하단으로 이동했습니다.
+- **FAQ 순수 마크다운 복원 & 표 셀 자동 픽토그램 (`src/components/FaqBoard.jsx`, `src/index.css`)**: `[보증카드]`/`[충전가이드]` 단축 태그를 제거해 직원이 Google Sheets에서 바로 수정할 수 있도록 복원하고, 표 셀의 부품명(`프레임`, `배터리 · 모터`, `컨트롤러 · 전기 계통`, `소모품 · 분실 부품`)에 실사 SVG 픽토그램(`32px` 원형 / `22px` 아이콘)이 자동 표시되도록 추가했습니다.
+- **Google Sheets `FAQ` 탭 업데이트**: `FAQ!D2`(`FAQ-001` 48v/36v 요약 표), `FAQ!F2`(`RelatedItemID` → `charging`), `FAQ!D5`(`FAQ-004` 순수 마크다운 보증 표) 반영 완료.
+- **에이전트 규칙 업데이트 (`.agents/AGENTS.md`)**: FAQ 순수 마크다운 유지 / 인터랙티브 UI 본문 배치 원칙을 명시했습니다.
+
+---
+
+## [2026-12-31] FAQ 배터리 충전 시간 용량별 탭 및 충전기 LED 시각화 추가
+
+- **배터리 충전 가이드 UX 단순화 안 B & 단독 픽토그램 (`src/components/BatteryChargingVisual.jsx`, `src/index.css`)**: 상단 1줄(`48v · KTX형` / `36v · 싯포스트형` 탭 + 용량·충전기 드롭다운)과 기본 접힘 토글 **`현재 잔량으로 계산하기`(5단계 가로 슬라이더)**로 버튼 과다를 해소했습니다. `36v 싯포스트`에서는 LED 4칸 바를 숨기고 LCD 전압·잔량 `%`만 표시하며, `battery-ktx.svg`(KTX 단독)와 실물 기반 `battery-seatpost.svg`(클램프 헤드·원통·하단 케이블) 픽토그램을 적용했습니다.
+- **FAQ `[충전가이드]` 단축 태그 연동 (`src/components/FaqBoard.jsx`)**: Google Sheets `FAQ!D2`(`FAQ-001`)의 표·텍스트 LED 안내를 `[충전가이드]`로 교체해 인터랙티브 시각화 카드로 렌더링합니다.
+
+---
+
 ## [2026-12-31] 품질 보증 안내 탭 전환(26년 이후/이전) 및 큰 픽토그램 4분할 카드 개편
 
 - **품질 보증 안내 인터랙티브 탭 카드 (`src/components/WarrantyPolicyGuide.jsx`, `GuideContent.jsx`, `src/index.css`)**: `부품별 점검 및 교체 주기`와 동일한 탭 UI로 `2026.01.01 이후 구매`(기본 탭, `현행 · 정품 등록 시`)와 `2026.01.01 이전 구매`를 전환해 볼 수 있도록 개편했습니다. 각 카드에 큰 실사 기반 SVG 픽토그램(`84px` 원형 / `56px` 아이콘, PC 4열·모바일 2×2)을 적용했습니다.

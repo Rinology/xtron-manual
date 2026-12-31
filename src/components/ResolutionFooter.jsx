@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, MapPin, Store, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { MessageCircle, MapPin, Store, Copy, Check, ChevronDown, ChevronUp, MessageSquarePlus } from 'lucide-react';
 import {
   KAKAO_CHAT_URL,
   readLastDiagnosis,
@@ -13,7 +13,7 @@ import {
  * If a recent wizard diagnosis exists in sessionStorage, displays a highlighted
  * one-click copy-and-consult banner above the 3 CTA cards.
  */
-export default function ResolutionFooter({ activePage }) {
+export default function ResolutionFooter({ activePage, onOpenFeedback, guideContext }) {
   const [lastDiagnosis, setLastDiagnosis] = useState(() => readLastDiagnosis());
   const [copyNotice, setCopyNotice] = useState('');
   const [copyFailed, setCopyFailed] = useState(false);
@@ -315,6 +315,40 @@ export default function ResolutionFooter({ activePage }) {
         </div>
 
       </div>
+
+      {onOpenFeedback && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1rem' }}>
+          <button
+            type="button"
+            onClick={() => onOpenFeedback(guideContext || '')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              background: '#ffffff',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--surface-border)',
+              borderRadius: '999px',
+              padding: '0.42rem 0.9rem',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.color = 'var(--ci-primary)';
+              e.currentTarget.style.borderColor = 'var(--ci-primary)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.color = 'var(--text-secondary)';
+              e.currentTarget.style.borderColor = 'var(--surface-border)';
+            }}
+          >
+            <MessageSquarePlus size={14} />
+            <span>이 가이드에 개선 의견 남기기</span>
+          </button>
+        </div>
+      )}
     </motion.div>
   );
 }
