@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { sanitizeUrl } from '../utils/security';
 
 const resolvePdfUrl = (href) => {
   const r2Url = import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr';
-  return href.startsWith('http') ? href : `${r2Url}/${href.replace(/^\//, '')}`;
+  const trimmed = String(href || '').trim();
+  const full = trimmed.startsWith('http') ? trimmed : `${r2Url}/${trimmed.replace(/^\//, '')}`;
+  return sanitizeUrl(full);
 };
 
 const parseDownloadsMarkdown = (md) => {

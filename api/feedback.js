@@ -16,15 +16,103 @@ const ALLOWED_CATEGORIES = [
 ];
 
 function getClientIp(req) {
-  const forwarded = req.headers?.['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0].trim();
-  }
   const realIp = req.headers?.['x-real-ip'];
   if (typeof realIp === 'string' && realIp.trim()) {
     return realIp.trim();
   }
+  const vercelForwarded = req.headers?.['x-vercel-forwarded-for'];
+  if (typeof vercelForwarded === 'string' && vercelForwarded.trim()) {
+    return vercelForwarded.split(',')[0].trim();
+  }
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
   return req.socket?.remoteAddress || 'unknown';
+}
+
+function isAllowedOrigin(req) {
+  const originHeader = req.headers?.origin;
+  if (typeof originHeader !== 'string' || !originHeader.trim()) {
+    return false;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(originHeader.trim());
+  } catch {
+    return false;
+  }
+
+  const reqHost = String(req.headers?.host || '').toLowerCase();
+  if (reqHost && parsed.host.toLowerCase() === reqHost) {
+    return true;
+  }
+
+  const allowedExact = new Set([
+    'https://xtron-guide.kr',
+    'https://www.xtron-guide.kr',
+    'https://xtroncare.kr',
+  ]);
+  if (allowedExact.has(parsed.origin)) {
+    return true;
+  }
+
+  if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.xtroncare.kr')) {
+    return true;
+  }
+
+  if (process.env.VERCEL_ENV !== 'production') {
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return true;
+    }
+    if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function escapeHtml(val) {
+  if (val === undefined || val === null) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function hasValidImageMagicBytes(base64, mimeType) {
+  const header = Buffer.from(base64.slice(0, 24), 'base64');
+  if (mimeType === 'image/jpeg') {
+    return header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+  }
+  if (mimeType === 'image/png') {
+    return (
+      header.length >= 8 &&
+      header[0] === 0x89 &&
+      header[1] === 0x50 &&
+      header[2] === 0x4e &&
+      header[3] === 0x47 &&
+      header[4] === 0x0d &&
+      header[5] === 0x0a &&
+      header[6] === 0x1a &&
+      header[7] === 0x0a
+    );
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      header.length >= 12 &&
+      header.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      header.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  return false;
 }
 
 function checkRateLimit(ip, nowMs = Date.now()) {
@@ -104,6 +192,7 @@ function sanitizeImages(rawImages) {
     if (!ALLOWED_IMAGE_MIMES.has(mimeType)) continue;
     if (!base64 || base64.length > MAX_IMAGE_BASE64_LENGTH) continue;
     if (!/^[A-Za-z0-9+/=]+$/.test(base64)) continue;
+    if (!hasValidImageMagicBytes(base64, mimeType)) continue;
 
     result.push({ mimeType, data: base64 });
   }
@@ -116,7 +205,7 @@ function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
     {
       decoratedText: {
         topLabel: '접수 위치',
-        text: feedbackRow.PageContext || '알 수 없음',
+        text: escapeHtml(feedbackRow.PageContext || '알 수 없음'),
       },
     },
   ];
@@ -125,7 +214,7 @@ function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
     widgets.push({
       decoratedText: {
         topLabel: '모델명',
-        text: feedbackRow.ModelName,
+        text: escapeHtml(feedbackRow.ModelName),
       },
     });
   }
@@ -134,7 +223,7 @@ function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
     widgets.push({
       decoratedText: {
         topLabel: '자가진단 경로',
-        text: feedbackRow.WizardPath,
+        text: escapeHtml(feedbackRow.WizardPath),
         wrapText: true,
       },
     });
@@ -142,7 +231,7 @@ function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
 
   widgets.push({
     textParagraph: {
-      text: `<b>의견 내용</b><br>${feedbackRow.Content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')}`,
+      text: `<b>의견 내용</b><br>${escapeHtml(feedbackRow.Content).replace(/\n/g, '<br>')}`,
     },
   });
 
@@ -187,11 +276,11 @@ function buildGoogleChatCardV2(feedbackRow, imageCount, sheetUrl) {
   return {
     cardsV2: [
       {
-        cardId: feedbackRow.FeedbackID,
+        cardId: escapeHtml(feedbackRow.FeedbackID),
         card: {
           header: {
             title: '신규 가이드 의견 접수',
-            subtitle: `${feedbackRow.FeedbackID} · ${feedbackRow.Category}`,
+            subtitle: `${escapeHtml(feedbackRow.FeedbackID)} · ${escapeHtml(feedbackRow.Category)}`,
           },
           sections,
         },
@@ -204,6 +293,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
+  }
+
+  if (!isAllowedOrigin(req)) {
+    return res.status(403).json({ ok: false, error: '허용되지 않은 요청 출처입니다.' });
+  }
+
+  const contentType = String(req.headers?.['content-type'] || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return res.status(415).json({ ok: false, error: '지원하지 않는 요청 형식입니다.' });
   }
 
   const clientIp = getClientIp(req);
@@ -319,20 +417,22 @@ export default async function handler(req, res) {
     );
   }
 
-  if (appsScriptUrl) {
+  const webhookSecret = (process.env.FEEDBACK_WEBHOOK_SECRET || '').trim();
+  if (appsScriptUrl && webhookSecret.length >= 16) {
     tasks.push(
       fetch(appsScriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         body: JSON.stringify({
-          secret: process.env.FEEDBACK_WEBHOOK_SECRET || '',
+          secret: webhookSecret,
           feedback: feedbackRow,
           changeLog: changeLogRow,
           images,
         }),
       })
-        .then((r) => {
-          delivered.sheet = r.ok;
+        .then(async (r) => {
+          const data = await r.json().catch(() => null);
+          delivered.sheet = Boolean(r.ok && data && data.ok === true);
         })
         .catch(() => {
           delivered.sheet = false;

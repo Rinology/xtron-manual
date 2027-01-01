@@ -4,6 +4,15 @@
 
 ---
 
+## [2027-01-01] 미사용 파일 정리 및 보안 강화
+
+- **미사용 파일·폴더 삭제 및 `.gitignore` 정비**: 미사용 컴포넌트(`PedalRotationAnim.jsx`, `Troubleshooting.jsx`), 고아 문서(`motor_sub_3.md`), 임시·메모 파일(`test-ast.mjs`, `3d-flow-prompt.md`), `dev-dist/`(및 `.gitignore` 등록), `backups/`, `scripts/__pycache__/`를 제거했습니다.
+- **피드백 API 보안 강화 (`api/feedback.js`)**: 허용 `Origin` 검증(403), `Content-Type: application/json` 강제(415), `x-real-ip`·`x-vercel-forwarded-for` 우선 IP 추출, 첨부 이미지 Magic Bytes(JPEG/PNG/WebP) 검증, Google Chat 카드 전 필드 HTML 이스케이프, Apps Script 시크릿 Fail-Fast(16자 미만 차단) 및 응답 JSON `ok === true` 검증을 적용했습니다.
+- **CSP 및 보안 헤더 강화 (`vercel.json`)**: `script-src`에서 `'unsafe-inline'`, `'unsafe-eval'`, `fonts.googleapis.com`을 제거하고 `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`를 추가했습니다. `Referrer-Policy`, `Permissions-Policy`를 추가하고 비권장 `X-XSS-Protection`과 CSP와 충돌하는 `X-Frame-Options`를 제거했으며, `media-src`를 허용 도메인(`cdn.xtron-guide.kr`, `*.r2.dev`)으로 축소했습니다.
+- **미디어·링크 URL 정제 강화 (`GuideContent.jsx`, `FaqBoard.jsx`, `ManualDownloadsGuide.jsx`)**: `resolveMediaUrl()`에서 `data:` 직접 허용을 제거하고 반환값에 `sanitizeMediaSrc()`를 적용했으며, `resolvePdfUrl()` 결과에 `sanitizeUrl()`을 적용했습니다.
+
+---
+
 ## [2027-01-01] 부품별 가이드 '자주 발생하는 문제' 클릭 직결 UX 개편
 
 - **증상 → 해결 가이드 1:1 매핑 (`src/data/bikeParts.js`)**: 7개 부품의 `symptoms` 목록을 `{ text, guideId, actionLabel }` 구조로 개편해 각 증상이 실제 해결 매뉴얼로 바로 연결됩니다.

@@ -251,10 +251,14 @@ const preprocessFaqAnswer = (rawText, isMobile = false) => {
 const resolveMediaUrl = (src) => {
   if (!src) return '';
   const cdnBase = (import.meta.env.VITE_CDN_URL || 'https://cdn.xtron-guide.kr').replace(/\/+$/, '');
-  const isExternal = src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:');
-  if (isExternal) return src;
+  const trimmed = String(src).trim();
+  const isExternal = trimmed.startsWith('http://') || trimmed.startsWith('https://');
+  if (isExternal) return sanitizeMediaSrc(trimmed);
 
-  let cleanPath = src.startsWith('/') ? src : `/${src}`;
+  // Explicit unsafe schemes (javascript:, data:, vbscript:, etc.) are blocked
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return '';
+
+  let cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 
   if (cleanPath.startsWith('/project/xtron-guide/')) {
     cleanPath = cleanPath.replace(/^\/project\/xtron-guide/, '/xtron-guide');
@@ -266,7 +270,7 @@ const resolveMediaUrl = (src) => {
     cleanPath = `/xtron-guide${cleanPath}`;
   }
 
-  return `${cdnBase}${cleanPath}`;
+  return sanitizeMediaSrc(`${cdnBase}${cleanPath}`);
 };
 
 const isVideoUrl = (url) => {
